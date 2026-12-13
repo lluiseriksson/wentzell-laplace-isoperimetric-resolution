@@ -1,0 +1,878 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\CapOp}{\operatorname{Cap}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\fint}{\mathop{\mathchoice
+  {\ooalign{$\displaystyle\int$\cr\hfil$\displaystyle-$\hfil\cr}}
+  {\ooalign{$\textstyle\int$\cr\hfil$\textstyle-$\hfil\cr}}
+  {\ooalign{$\scriptstyle\int$\cr\hfil$\scriptstyle-$\hfil\cr}}
+  {\ooalign{$\scriptscriptstyle\int$\cr\hfil$\scriptscriptstyle-$\hfil\cr}}}}
+
+\title{Global Refutation of the Dambrine-Kateb-Lamboley Conjecture for the Wentzell-Laplace Operator, All-Dimension Local Maximality, and Fixed-Perimeter Breakdown}
+
+\author{Llu\'{i}s Eriksson}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve the isoperimetric conjecture of Dambrine, Kateb, and Lamboley (\emph{Ann.\ Inst.\ H.\ Poincar\'{e} C Anal.\ Non Lin\'{e}aire} 33, 2016) asserting that the Euclidean ball maximizes the first nontrivial eigenvalue $\lambda_{1,\beta}(\Omega)$ of the Wentzell-Laplace operator among smooth domains of prescribed volume that are homeomorphic to the ball. Our four main results establish the complete global and local phase portrait across dimensions $d \ge 2$ and boundary diffusion parameters $\beta > 0$:
+\begin{enumerate}
+  \item \textbf{Global refutation for smooth topological balls (all $d \ge 3$, all $\beta > 0$):} For every $d \ge 3$ and every $\beta \in (0,\infty)$, there exists a $C^\infty$ domain $\Omega \subset \R^d$ diffeomorphic to the unit ball $B_1$ with $|\Omega| = |B_1|$ such that $\lambda_{1,\beta}(\Omega) > \lambda_{1,\beta}(B_1) = 1 + (d-1)\beta$. The proof combines an explicit $B_d$-symmetric thin-cross cavity $K_\eta$ of diverging polarization-to-volume ratio $P(K_\eta)/|K_\eta| \to \infty$ with an \emph{exponentially flared tunnel surgery} ($\rho_\varepsilon(z) = \varepsilon e^{2\alpha(z-z_1)/(d-2)}$) whose exact integration-by-parts spectral lower bound eliminates all tunnel string modes.
+  \item \textbf{Exact concentric spherical shell phase transition (all $d \ge 2$):} For concentric shells $\Omega_{r,R} = B_R \setminus \overline{B_r}$ with $R^d - r^d = 1$, we establish the exact sharp threshold $\beta_c(d) = (d+1)/2$: shells beat the ball for small $r > 0$ if and only if $0 < \beta < (d+1)/2$, whereas for every $\beta \ge (d+1)/2$ and every $r \in (0,1)$, $\lambda_{1,\beta}(\Omega_{r,R}) < \lambda_{1,\beta}(B_1)$ strictly. Without topological restriction, thin-cross cavities beat the ball for all $d \ge 2$ and all $\beta > 0$.
+  \item \textbf{All-dimension strict local maximality (all $d \ge 2$, all $\beta \ge 0$):} Extending Theorem~1.7 of Dambrine, Kateb, and Lamboley from $d \in \{2,3\}$ to every $d \ge 2$, we derive the exact closed-form trace of the second shape derivative $\Tr(E_B(Y_\ell))$ as a sum of three manifestly negative terms for all $\ell \ge 3$ and $\beta \ge 0$, demonstrating a sharp local-to-global breakdown in every dimension $d \ge 3$ and every $\beta > 0$.
+  \item \textbf{Fixed-perimeter breakdown in $d = 2$ (all $\beta > 0$):} Along the fixed-perimeter conformal family $\Phi'_{k,\varepsilon}(z) = I_0(\varepsilon)^{-1}\exp(\varepsilon z^k)$ (strictly convex for $|\varepsilon| < 1/k$, univalent for $|\varepsilon| < \pi/2$), we prove the exact second variation $\left.\frac{d^2}{d\varepsilon^2}\right|_{\varepsilon=0}\lambda_{1,\beta}(\Omega_{k,\varepsilon}) = \frac{(k-1)((k-2)\beta - 1)}{k(k-2)(k\beta + 1)}$, which is strictly positive whenever $k > 2 + 1/\beta$. Thus for every $\beta > 0$, the disk fails even to be a local maximizer under fixed perimeter among smooth strictly convex planar domains.
+\end{enumerate}
+All algebraic identities, exact rational margins, and spectral certificates are verified independently via zero-float exact rational arithmetic, 50-digit arbitrary-precision checks, adversarial test controls, and 26 constructive \texttt{Init}-only Lean~4.36.0 theorems.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $d \ge 2$ and let $\Omega \subset \R^d$ be a bounded connected open set with smooth ($C^\infty$) boundary $\partial\Omega$. For a nonnegative boundary diffusion parameter $\beta \ge 0$, the \emph{Wentzell-Laplace eigenvalue problem} seeks nontrivial solutions $u \in H(\Omega) := \{v \in H^1(\Omega) : v|_{\partial\Omega} \in H^1(\partial\Omega)\}$ to
+\begin{equation}\label{eq:wentzell-pde}
+\begin{cases}
+  -\Delta u = 0 & \text{in } \Omega, \\
+  -\beta \Delta_\tau u + \partial_n u = \lambda u & \text{on } \partial\Omega,
+\end{cases}
+\end{equation}
+where $\Delta_\tau$ denotes the Laplace-Beltrami operator on $\partial\Omega$ and $\partial_n u$ is the outward unit normal derivative. Equivalently,~\eqref{eq:wentzell-pde} is the spectral problem of the self-adjoint boundary operator $-\beta \Delta_\tau + \mathcal{D}_\Omega$, where $\mathcal{D}_\Omega$ is the Dirichlet-to-Neumann map of $\Omega$. Its spectrum is discrete and consists of $0 = \lambda_{0,\beta}(\Omega) < \lambda_{1,\beta}(\Omega) \le \lambda_{2,\beta}(\Omega) \le \dots \to +\infty$, with the variational characterization
+\begin{equation}\label{eq:rayleigh}
+  \lambda_{1,\beta}(\Omega) = \inf \left\{ \frac{A_\beta(u,u)}{B(u,u)} : u \in H(\Omega) \setminus \{0\},\; \int_{\partial\Omega} u\,d\sigma = 0 \right\},
+\end{equation}
+where
+\begin{equation}\label{eq:forms}
+  A_\beta(u,v) := \int_\Omega \nabla u \cdot \nabla v\,dx + \beta \int_{\partial\Omega} \nabla_\tau u \cdot \nabla_\tau v\,d\sigma,
+  \qquad
+  B(u,v) := \int_{\partial\Omega} u v\,d\sigma.
+\end{equation}
+On the unit ball $B_1 \subset \R^d$, the coordinate functions $u_j(x) = x_j$ ($j = 1,\dots,d$) span the first nontrivial eigenspace of multiplicity $d$, yielding
+\begin{equation}\label{eq:ball-eig}
+  \lambda_{1,\beta}(B_1) = 1 + (d-1)\beta.
+\end{equation}
+For $\beta = 0$,~\eqref{eq:wentzell-pde} reduces to the classical Steklov problem, where the Weinstock inequality ($d=2$, fixed perimeter, simply connected~\cite{Weinstock1954}) and Brock's theorem (all $d \ge 2$, fixed volume, no topological assumption~\cite{Brock2001}) show that the ball maximizes $\lambda_{1,0}$. In the limit $\beta \to +\infty$, $\beta^{-1}\lambda_{1,\beta}(\Omega) \to \lambda_1^{\mathrm{LB}}(\partial\Omega)$, the first nonzero Laplace-Beltrami eigenvalue of $\partial\Omega$. Under fixed enclosed volume, the ball maximizes $\lambda_1^{\mathrm{LB}}(\partial\Omega)$ in $d=2$ for simply connected domains (by the planar isoperimetric inequality) and in $d=3$ for topological balls (by Hersch's theorem~\cite{Hersch1970} combined with the Euclidean isoperimetric inequality), whereas without topological restriction $\lambda_1^{\mathrm{LB}}(\partial\Omega) = 0$ whenever $\partial\Omega$ is disconnected.
+
+Motivated by these two limiting theorems and by generalized Brock-type upper bounds, Dambrine, Kateb, and Lamboley~\cite{DKL2016} (preprint 2014) formulated the following conjecture:
+
+\medskip
+\noindent\textbf{Conjecture (Dambrine, Kateb, and Lamboley~\cite[p.~413]{DKL2016}).}
+\emph{For every $\beta > 0$, the Euclidean ball maximizes the first nontrivial Wentzell-Laplace eigenvalue $\lambda_{1,\beta}(\Omega)$ among smooth open sets $\Omega \subset \R^d$ of given volume that are homeomorphic to the ball.}
+\medskip
+
+In support of this conjecture, Dambrine, Kateb, and Lamboley proved that balls are critical domains in every dimension $d \ge 2$ and used second-order shape sensitivity analysis to prove that balls are strict local maximizers in dimensions $d = 2$ and $d = 3$~\cite[Theorem~1.7 and Corollary~1.8]{DKL2016}, leaving both higher-dimensional local maximality ($d \ge 4$) and global maximality open. Subsequent works by Wang and Xia~\cite{WangXia2018}, Du, Mao, Wang, and Xia~\cite{DMWX2018}, and Ndiaye~\cite{Ndiaye2020} established geometric upper bounds and rigidity results, while the core conjecture itself remained unresolved.
+
+The purpose of the present paper is to give a complete, unconditional resolution of the Dambrine-Kateb-Lamboley conjecture in every dimension $d \ge 3$ and for every $\beta > 0$, together with the complete local theory in all dimensions $d \ge 2$, the exact global phase diagram for concentric spherical shells, and the complete resolution of the fixed-perimeter problem in $d = 2$.
+
+\subsection{Statements of the Main Theorems}
+
+\begin{theorem}[Global refutation for smooth topological balls, all $d \ge 3$ and all $\beta > 0$]\label{thm:global-refutation}
+For every dimension $d \ge 3$ and every boundary diffusion parameter $\beta \in (0,\infty)$, there exists a bounded $C^\infty$ domain $\Omega \subset \R^d$ diffeomorphic to the unit ball $B_1$ with $|\Omega| = |B_1|$ such that
+\begin{equation}\label{eq:refutation}
+  \lambda_{1,\beta}(\Omega) > \lambda_{1,\beta}(B_1) = 1 + (d-1)\beta.
+\end{equation}
+In particular, the Dambrine-Kateb-Lamboley conjecture is false for every $d \ge 3$ and every $\beta > 0$.
+\end{theorem}
+
+The geometric mechanism behind Theorem~\ref{thm:global-refutation} is a sharp interplay between the tangential penalty $-\beta\Delta_\tau$ on a tiny interior cavity and harmonic polarization, coupled with a capacity-free surgery in $d \ge 3$. To separate the topological and metric phenomena cleanly, we first analyze concentric spherical shells and general $B_d$-symmetric cavities.
+
+\begin{theorem}[Exact concentric spherical shell phase diagram and all-$\beta$ cavity disproof]\label{thm:shells}
+Let $d \ge 2$, and for $r \in (0,1)$ let $\Omega_{r,R} := B_R \setminus \overline{B_r}$ with $R := (1 + r^d)^{1/d}$ so that $|\Omega_{r,R}| = |B_1|$. Let $t := r/R \in (0,1)$.
+\begin{enumerate}
+  \item[\emph{(i)}] \textbf{Subcritical regime $0 < \beta < (d+1)/2$:} As $r \to 0^+$,
+  \begin{equation}\label{eq:shell-subcrit}
+    \lambda_{1,\beta}(\Omega_{r,R}) = \lambda_{1,\beta}(B_1) + \frac{d-1}{d}\big((d+1) - 2\beta\big)\,r^d + O(r^{d+1}),
+  \end{equation}
+  and hence $\lambda_{1,\beta}(\Omega_{r,R}) > \lambda_{1,\beta}(B_1)$ for all sufficiently small $r > 0$.
+  \item[\emph{(ii)}] \textbf{Critical regime $\beta = (d+1)/2$:} As $t \to 0^+$,
+  \begin{equation}\label{eq:shell-crit}
+    \lambda_{1,(d+1)/2}(\Omega_{r,R}) = \lambda_{1,(d+1)/2}(B_1) - \frac{2d^2}{(d-1)(d+1)}\,t^{d+1} + O(t^{d+2}).
+  \end{equation}
+  \item[\emph{(iii)}] \textbf{Global supercritical inequality $\beta \ge (d+1)/2$:} For every $d \ge 2$, every $\beta \ge (d+1)/2$, and every $r \in (0,1)$,
+  \begin{equation}\label{eq:shell-supercrit}
+    \lambda_{1,\beta}(\Omega_{r,R}) < \lambda_{1,\beta}(B_1).
+  \end{equation}
+  \item[\emph{(iv)}] \textbf{All-$\beta$ disproof without topological restriction (all $d \ge 2$):} For every $d \ge 2$ and every $\beta > 0$, there exists an explicit $C^\infty$ $B_d$-symmetric star-shaped cavity $K_\eta \subset B_{1/2}$ and $r > 0$ such that, with $R = (1 + r^d|K_\eta|/\omega_d)^{1/d}$, the multiply connected domain $B_R \setminus \overline{r K_\eta}$ has volume $|B_1|$ and satisfies $\lambda_{1,\beta}(B_R \setminus \overline{r K_\eta}) > \lambda_{1,\beta}(B_1)$.
+\end{enumerate}
+\end{theorem}
+
+The sharp threshold $\beta_c(d) = (d+1)/2$ for concentric shells is no accident: for any $B_d$-symmetric cavity $K_0$, the leading $r^d$ shift is governed by the P\'{o}lya-Szeg\H{o} harmonic polarization $P(K_0)$ through the threshold $\beta_c(K_0) = \frac{d P(K_0)/|K_0| - 1}{2(d-1)}$. By the P\'{o}lya-Szeg\H{o} polarization inequality~\cite{PolyaSzego1951}, the ball minimizes $P(K_0)/|K_0|$ at the value $d$ (giving $\beta_c(B_1) = (d+1)/2$), whereas our explicit polynomial thin cross $K_\eta = \{|x|^2 + \eta^{-2d}\prod_{j=1}^d x_j^2 \le 1/4\}$ drives $P(K_\eta)/|K_\eta| \to +\infty$ as $\eta \to 0^+$, overcoming any fixed $\beta > 0$. In dimensions $d \ge 3$, connecting $r K_\eta$ to $\partial B_R$ via an exponentially flared tunnel $\rho_\varepsilon(z) = \varepsilon e^{2\alpha(z-z_1)/(d-2)}$ (Theorem~\ref{thm:tunnel-surgery}) produces a $C^\infty$ topological ball while preserving the strict spectral gain.
+
+Remarkably, this global failure coexists with universal strict local maximality of the ball in every dimension $d \ge 2$.
+
+\begin{theorem}[All-dimension strict local maximality under fixed volume, all $d \ge 2$ and all $\beta \ge 0$]\label{thm:local-max}
+Let $d \ge 2$, $\beta \ge 0$, and let $Y_\ell \in \mathcal{H}_\ell(\Sph^{d-1})$ ($\ell \ge 3$) be a spherical harmonic of degree $\ell$ normalized by $\fint_{\Sph^{d-1}} Y_\ell^2\,d\omega = 1$. Along the volume-preserving radial perturbation $\Omega_\varepsilon = \{|x| < c(\varepsilon)(1 + \varepsilon Y_\ell(x/|x|))\}$ with $|\Omega_\varepsilon| = |B_1|$, the trace of the second shape derivative of the first $d$ nontrivial Wentzell-Laplace eigenvalues at $\varepsilon = 0$ is given explicitly by
+\begin{equation}\label{eq:trE-exact}
+  \Tr\big(E_{B_1}(Y_\ell)\big) = -d\Big(\mu_\ell + d + 1 + 2d(d-1)\beta\Big) - 2d\left(\frac{\ell}{2\ell+d-2}\frac{C_-^2}{D_-} + \frac{\ell+d-2}{2\ell+d-2}\frac{C_+^2}{D_+}\right),
+\end{equation}
+where $\mu_\ell = \ell(\ell+d-2)$ and
+\begin{align*}
+  C_- &= -(d+\ell-1)\big(1 + \beta(d-\ell)\big), & D_- &= (\ell-2)\big(1 + \beta(d+\ell-2)\big), \\
+  C_+ &= (\ell-1)\big(1 + \beta(2d+\ell-2)\big), & D_+ &= \ell\big(1 + \beta(d+\ell)\big).
+\end{align*}
+Every term on the right-hand side of~\eqref{eq:trE-exact} is strictly negative (or nonpositive for the $C_-^2$ term) for all $d \ge 2$, $\ell \ge 3$, and $\beta \ge 0$, yielding the explicit uniform coercivity bound
+\begin{equation}\label{eq:trE-coercive}
+  \Tr\big(E_{B_1}(Y_\ell)\big) < -d\Big(\mu_\ell + d + 1 + 2d(d-1)\beta\Big) < 0.
+\end{equation}
+Consequently, for every $d \ge 2$ and every $\beta \ge 0$, the ball $B_R \subset \R^d$ is a strict local maximizer of $\lambda_{1,\beta}$ among smooth volume-preserving perturbations.
+\end{theorem}
+
+Theorem~\ref{thm:local-max} extends~\cite[Theorem~1.7 and Corollary~1.8]{DKL2016} from $d \in \{2,3\}$ to all $d \ge 2$ by a completely elementary spherical harmonic derivation that avoids Clebsch-Gordan coefficients altogether. Combined with Theorem~\ref{thm:global-refutation}, it uncovers a striking local-to-global phenomenon: in every dimension $d \ge 3$ and for every $\beta > 0$, the ball is a strict local maximizer under smooth boundary deformations yet fails globally within the class of smooth domains diffeomorphic to the ball.
+
+Finally, in dimension $d = 2$, the tunnel surgery of Theorem~\ref{thm:global-refutation} does not apply because a 1-dimensional slit in $\R^2$ adds positive perimeter $2(R-r)$. It is therefore natural to ask whether a Weinstock-type fixed-perimeter inequality holds for simply connected planar domains when $\beta > 0$. Our fourth theorem shows that this fails completely, even locally among smooth strictly convex domains, for every $\beta > 0$.
+
+\begin{theorem}[Complete fixed-perimeter breakdown in $d = 2$, all $\beta > 0$]\label{thm:perim-2d}
+For each integer $k \ge 3$ and real parameter $\varepsilon$ with $|\varepsilon| < \pi/2$, let $\Phi_{k,\varepsilon} : \D \to \C$ be the conformal map defined by
+\[
+  \Phi_{k,\varepsilon}(0) = 0, \qquad \Phi'_{k,\varepsilon}(z) = \frac{1}{I_0(\varepsilon)}\exp(\varepsilon z^k),
+\]
+where $I_0$ is the modified Bessel function of order $0$. Then:
+\begin{enumerate}
+  \item[\emph{(i)}] For every $|\varepsilon| < \pi/2$, $\Phi_{k,\varepsilon}$ is univalent on $\D$, and $\Omega_{k,\varepsilon} := \Phi_{k,\varepsilon}(\D)$ is a $C^\infty$ simply connected planar domain of exact perimeter $|\partial\Omega_{k,\varepsilon}| = 2\pi$; moreover, $\Omega_{k,\varepsilon}$ is strictly convex whenever $|\varepsilon| < 1/k$.
+  \item[\emph{(ii)}] For every $\beta \ge 0$ and every $k \ge 3$, $\lambda_{1,\beta}(\Omega_{k,\varepsilon})$ has multiplicity $2$ (by $k$-fold rotational symmetry), is smooth in $\varepsilon$ near $0$, satisfies $\left.\frac{d}{d\varepsilon}\right|_{\varepsilon=0}\lambda_{1,\beta}(\Omega_{k,\varepsilon}) = 0$, and has exact second variation
+  \begin{equation}\label{eq:perim-2d-d2}
+    \left.\frac{d^2}{d\varepsilon^2}\right|_{\varepsilon=0}\lambda_{1,\beta}(\Omega_{k,\varepsilon}) = \frac{(k-1)\big((k-2)\beta - 1\big)}{k(k-2)(k\beta + 1)}.
+  \end{equation}
+  \item[\emph{(iii)}] For every $\beta > 0$, choosing any integer $k > 2 + 1/\beta$ gives $\left.\frac{d^2}{d\varepsilon^2}\right|_{\varepsilon=0}\lambda_{1,\beta}(\Omega_{k,\varepsilon}) > 0$. Hence, for every $\beta > 0$, the unit disk fails even to be a local maximizer of $\lambda_{1,\beta}$ under fixed perimeter among smooth strictly convex planar domains.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:phase-diagram} summarizes the complete phase diagram established across Theorems~\ref{thm:global-refutation} through~\ref{thm:perim-2d}. The sole remaining open case is the global fixed-area problem for simply connected planar domains ($d = 2$, $|\Omega| = \pi$, $\Omega \cong B_1$), where local maximality holds (Theorem~\ref{thm:local-max}), fixed-perimeter reduction fails (Theorem~\ref{thm:perim-2d}), and planar conformal optimization probes support ball maximality.
+
+\begin{table}[ht]
+\centering
+\caption{Complete local and global phase diagram for ball maximality of $\lambda_{1,\beta}(\Omega)$ across dimensions $d \ge 2$, parameters $\beta \ge 0$, geometric constraints, and topological classes.}
+\label{tab:phase-diagram}
+\smallskip
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Setting & Parameter range & Ball maximality & Reference \\
+\midrule
+Fixed volume, local ($C^\infty$) & $d \ge 2$, $\beta \ge 0$ & \textbf{True (strict)} & Thm.~\ref{thm:local-max} \\
+Fixed volume, shells $\Omega_{r,R}$ & $d \ge 2$, $0 < \beta < \frac{d+1}{2}$ & \textbf{False} & Thm.~\ref{thm:shells}(i) \\
+Fixed volume, shells $\Omega_{r,R}$ & $d \ge 2$, $\beta \ge \frac{d+1}{2}$ & \textbf{True (strict)} & Thm.~\ref{thm:shells}(iii) \\
+Fixed volume, multiply connected & $d \ge 2$, $\beta > 0$ & \textbf{False} & Thm.~\ref{thm:shells}(iv) \\
+Fixed volume, $\Omega \cong B_1$ & $d \ge 3$, $\beta > 0$ & \textbf{False (DKL refuted)} & Thm.~\ref{thm:global-refutation} \\
+Fixed perimeter, convex ($d=2$) & $d = 2$, $\beta = 0$ & True (Weinstock) & \cite{Weinstock1954} \\
+Fixed perimeter, convex ($d=2$) & $d = 2$, $\beta > 0$ & \textbf{False (even locally)} & Thm.~\ref{thm:perim-2d} \\
+Fixed area, simply connected & $d = 2$, $\beta > 0$ & Local true; global open & Thm.~\ref{thm:local-max} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Concentric Spherical Shells and Proof of Theorem~\ref{thm:shells}(i) to~(iii)}\label{sec:shells}
+
+Let $d \ge 2$, $r \in (0,1)$, and $R := (1 + r^d)^{1/d}$, so that $\Omega_{r,R} = \{x \in \R^d : r < |x| < R\}$ has volume $|\Omega_{r,R}| = \omega_d(R^d - r^d) = \omega_d = |B_1|$. Set $t := r/R \in (0,1)$, $s := t^d \in (0,1)$, and $x := R^{-1} = (1 - s)^{1/d} \in (0,1)$.
+
+\subsection{Exact Spectral Reduction on Concentric Shells}
+
+By $O(d)$-invariance, the space of harmonic functions in $\Omega_{r,R}$ decomposes orthogonally into spherical harmonic sectors $\mathcal{H}_\ell(\Sph^{d-1})$ ($\ell \ge 0$), each spanned radially by functions $u(\rho,\theta) = f(\rho)Y_\ell(\theta)$ with $\int_{\Sph^{d-1}} Y_\ell^2\,d\omega = 1$.
+
+\paragraph{Radial sector ($\ell = 0$).}
+A harmonic function depending only on $\rho$ with zero boundary mean satisfies $r^{d-1}u(r) + R^{d-1}u(R) = 0$ and $\nabla_\tau u \equiv 0$ on $\partial\Omega_{r,R}$. Explicitly, $f(\rho) = A + B\ln\rho$ ($d=2$) or $f(\rho) = A + B\rho^{2-d}$ ($d \ge 3$), giving the unique nonzero radial eigenvalue
+\begin{equation}\label{eq:shell-l0}
+  \lambda^{(0)}(\Omega_{r,R};\beta) =
+  \begin{cases}
+    \dfrac{x(1 + t)}{t \ln(1/t)}, & d = 2, \\[8pt]
+    \dfrac{x(d-2)(1 + t^{d-1})}{t(1 - t^{d-2})}, & d \ge 3.
+  \end{cases}
+\end{equation}
+Notice that $\lambda^{(0)}(\Omega_{r,R};\beta)$ is independent of $\beta$ and diverges as $t \to 0^+$.
+
+\paragraph{Angular sectors ($\ell \ge 1$).}
+Rescaling $\tilde{\rho} = \rho/R \in [t, 1]$ and setting $\tau_\ell := t^{2\ell+d-2} \in (0,1)$, a harmonic radial profile $f(\tilde{\rho}) = A\tilde{\rho}^\ell + B\tilde{\rho}^{2-d-\ell}$ is uniquely determined by its boundary values $(u_t, u_1) = (f(t), f(1))$. Using Green's identity $\int_{\Omega_{t,1}} |\nabla u|^2 = \int_{\partial\Omega_{t,1}} u\,\partial_n u$ together with $-\Delta_{\Sph^{d-1}} Y_\ell = \ell(\ell+d-2)Y_\ell$, the rescaled quadratic forms on $(u_t, u_1) \in \R^2$ are
+\begin{align}
+  M^{(\ell)}(u_t, u_1) &= t^{d-1} u_t^2 + u_1^2, \label{eq:shell-M} \\
+  K_{\mathrm{int}}^{(\ell)}(u_t, u_1) &= \frac{x}{1 - \tau_\ell}\Big[ \big((\ell+d-2) + \ell\tau_\ell\big) t^{d-2} u_t^2 - 2(2\ell+d-2) t^{\ell+d-2} u_t u_1 \nonumber\\
+  &\qquad\qquad\quad + \big(\ell + (\ell+d-2)\tau_\ell\big) u_1^2 \Big], \label{eq:shell-Kint} \\
+  K_{\mathrm{tan}}^{(\ell)}(u_t, u_1) &= \ell(\ell+d-2)\beta x^2 \big(t^{d-3} u_t^2 + u_1^2\big). \label{eq:shell-Ktan}
+\end{align}
+Changing variables to orthonormal coordinates $(v_1, v_2) = (t^{(d-1)/2}u_t, u_1)$ yields the $2 \times 2$ symmetric matrix
+\begin{equation}\label{eq:shell-Amat}
+  \mathcal{A}^{(\ell)}(t,\beta) =
+  \begingroup\setlength{\arraycolsep}{2.5pt}
+  \begin{pmatrix}
+    \dfrac{x\big((\ell+d-2)+\ell\tau_\ell\big)}{t(1-\tau_\ell)} + \dfrac{\ell(\ell+d-2)\beta x^2}{t^2}
+    & -\dfrac{x(2\ell+d-2) t^{\ell+(d-3)/2}}{1 - \tau_\ell} \\[12pt]
+    -\dfrac{x(2\ell+d-2) t^{\ell+(d-3)/2}}{1 - \tau_\ell}
+    & \dfrac{x\big(\ell+(\ell+d-2)\tau_\ell\big)}{1-\tau_\ell} + \ell(\ell+d-2)\beta x^2
+  \end{pmatrix}\endgroup.
+\end{equation}
+The spectrum of $\Omega_{r,R}$ is the union of $\{\lambda^{(0)}\}$ and the eigenvalues of $\mathcal{A}^{(\ell)}(t,\beta)$ for $\ell \ge 1$.
+
+\subsection{Proof of Theorem~\ref{thm:shells}(i) and~(ii): Exact Small-\texorpdfstring{$r$}{r} Asymptotics}
+
+\begin{proof}[Proof of Theorem~\ref{thm:shells}(i) and~(ii)]
+Fix $d \ge 2$ and $\beta > 0$, and let $\lambda_B := 1 + (d-1)\beta$. For $\ell = 0$,~\eqref{eq:shell-l0} gives $\lambda^{(0)} \to +\infty$ as $t \to 0^+$. For every $\ell \ge 2$, we have $\mathcal{A}^{(\ell)}_{22} \ge \ell x + \ell(\ell+d-2)\beta x^2 \ge 2x + 2d\beta x^2$ and $\mathcal{A}^{(\ell)}_{11} > \mathcal{A}^{(\ell)}_{22}$ for $t$ small, while the off-diagonal entry satisfies
+\[
+  |\mathcal{A}^{(\ell)}_{12}| = \frac{x(2\ell+d-2)t^{\ell+(d-3)/2}}{1 - \tau_\ell} \le \frac{x(d+2)t^{(d+1)/2}}{1 - t^{d+2}} \longrightarrow 0 \qquad (t \to 0^+)
+\]
+uniformly for all $\ell \ge 2$ (since $(2\ell+d)/(2\ell+d-2) \cdot t < 1$ once $t < (d+2)/(d+4)$). By Gershgorin's circle theorem, every eigenvalue with $\ell \ge 2$ satisfies $\lambda^{(\ell)} \ge 2x + 2d\beta x^2 - o(1) > \lambda_B + \frac{1}{2}$ for all sufficiently small $t > 0$.
+
+Therefore, for all sufficiently small $t > 0$, $\lambda_{1,\beta}(\Omega_{r,R})$ equals the smaller eigenvalue of $\mathcal{A}^{(1)}(t,\beta)$. Let $a_{ij} := \mathcal{A}^{(1)}_{ij}(t,\beta)$. Since $\tau_1 = t^d = s$ and $x = (1 - s)^{1/d} = 1 - \frac{s}{d} + O(s^2)$, we expand each entry as $t \to 0^+$:
+\begin{align*}
+  a_{11} &= \frac{(d-1)\beta}{t^2}\big(1 + O(t)\big), \\
+  a_{22} &= \frac{x(1 + (d-1)s)}{1 - s} + (d-1)\beta x^2
+          = \lambda_B + \frac{d-1}{d}\big((d+1) - 2\beta\big)s + O(s^2), \\
+  a_{12}^2 &= \frac{x^2 d^2 t^{d-1}}{(1-s)^2} = d^2 t^{d-1}\big(1 + O(t^d)\big).
+\end{align*}
+Since $a_{11} - a_{22} = \frac{(d-1)\beta}{t^2}(1 + O(t)) \to +\infty$, the smaller eigenvalue satisfies the Schur expansion
+\begin{equation}\label{eq:schur-exp}
+  \lambda_{\min}\big(\mathcal{A}^{(1)}\big) = a_{22} - \frac{a_{12}^2}{a_{11} - a_{22}} + O\!\left(\frac{a_{12}^4}{a_{11}^3}\right)
+  = \lambda_B + \frac{d-1}{d}\big((d+1) - 2\beta\big) t^d - \frac{d^2}{(d-1)\beta} t^{d+1} + O(t^{d+2}).
+\end{equation}
+Because $r^d = s/(1-s) = t^d + O(t^{2d})$, equation~\eqref{eq:schur-exp} yields~\eqref{eq:shell-subcrit} for $0 < \beta < (d+1)/2$, and setting $\beta = (d+1)/2$ cancels the $t^d$ term identically, leaving~\eqref{eq:shell-crit}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:shells}(iii): Global Supercritical Inequality for All \texorpdfstring{$d \ge 2$}{d >= 2}}
+
+We now prove unconditionally that $\lambda_{1,\beta}(\Omega_{r,R}) < \lambda_B$ for every $d \ge 2$, every $\beta \ge (d+1)/2$, and every $t \in (0,1)$. By~\eqref{eq:shell-M} through~\eqref{eq:shell-Ktan} at $\ell = 1$, for any $u_t \in \R$ (with $u_1 = 1$), the excess quadratic form $B_{\mathrm{quad}}(u_t;\beta) := K_{\mathrm{int}}^{(1)}(u_t,1) + K_{\mathrm{tan}}^{(1)}(u_t,1) - \lambda_B M^{(1)}(u_t,1)$ is affine in $\beta$:
+\begin{equation}\label{eq:Bquad-affine}
+  B_{\mathrm{quad}}(u_t;\beta) = P_0(u_t) + (d-1)\beta\, P_1(u_t),
+\end{equation}
+where
+\begin{align}
+  P_0(u_t) &:= \frac{x}{1-s}\Big[(d-1+s)t^{d-2}u_t^2 - 2d t^{d-1} u_t + 1 + (d-1)s\Big] - \big(t^{d-1}u_t^2 + 1\big), \label{eq:P0-def} \\
+  P_1(u_t) &:= t^{d-3}(x^2 - t^2) u_t^2 - (1 - x^2). \label{eq:P1-def}
+\end{align}
+If for a given $t \in (0,1)$ we exhibit $u_t \in \R$ such that $P_1(u_t) \le 0$ and $B_c(u_t) := P_0(u_t) + \frac{d^2-1}{2} P_1(u_t) < 0$, then~\eqref{eq:Bquad-affine} immediately implies $B_{\mathrm{quad}}(u_t;\beta) < 0$ for every $\beta \ge (d+1)/2$, and hence $\lambda_{1,\beta}(\Omega_{r,R}) \le \lambda_{\min}(\mathcal{A}^{(1)}) < \lambda_B$.
+
+\begin{lemma}[Elementary power and $\sinh$ bounds]\label{lem:elem-shell}
+For every integer $d \ge 2$ and every $s = t^d \in (0, \tfrac{1}{2}]$, with $x = (1-s)^{1/d}$ and $t = s^{1/d}$:
+\begin{enumerate}
+  \item[\emph{(a)}] $1 - x^2 \ge \frac{2}{d} s + \frac{d-2}{d^2} s^2$, and $x^2 - t^2 \le \frac{2}{d}\frac{1 - 2s}{(xt)^{(d-2)/2}}$.
+  \item[\emph{(b)}] Define $F(d,s) := (1-s)^{-(1-1/d)}(1 + (d-1)s) - 1 - \frac{d^2-1}{2}(1 - x^2)$. Then
+  \begin{equation}\label{eq:F-ub}
+    F(d,s) < \frac{3}{4}\,d\,\frac{s^2}{1 - s}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Since $2/d \in (0,1]$, all binomial coefficients $b_n := (-1)^{n-1}\binom{2/d}{n}$ ($n \ge 1$) in $1 - (1-s)^{2/d} = \sum_{n=1}^\infty b_n s^n$ are nonnegative, with $b_1 = 2/d$ and $b_2 = (d-2)/d^2$, yielding the first inequality. For the second, set $u := x/t = ((1-s)/s)^{1/d} \ge 1$ and $y := \ln u \ge 0$. Since $x^d - t^d = 1 - 2s$, we have
+\[
+  \frac{x^d - t^d}{(x^2 - t^2)(xt)^{(d-2)/2}} = \frac{u^{d/2} - u^{-d/2}}{u - u^{-1}} = \frac{\sinh(\frac{d}{2}y)}{\sinh y} \ge \frac{d}{2},
+\]
+because $a \mapsto \sinh(ay)/(ay)$ is nondecreasing on $(0,\infty)$ (its power series has nonnegative coefficients) and $d/2 \ge 1$. Rearranging gives $x^2 - t^2 \le \frac{2}{d}\frac{1-2s}{(xt)^{(d-2)/2}}$.
+
+(b) Write $(1-s)^{-\alpha} = \sum_{n=0}^\infty a_n s^n$ with $\alpha := 1 - 1/d \in [\frac{1}{2},1)$. Then $a_0 = 1$, $a_1 = (d-1)/d$, $a_2 = (d-1)(2d-1)/(2d^2)$, and $a_{n+1}/a_n = (n+\alpha)/(n+1) < 1$ for all $n \ge 0$, so $(a_n)$ is strictly decreasing. Expanding $(1-s)^{-\alpha}(1+(d-1)s) = \sum_{n=0}^\infty c_n s^n$, we obtain $c_0 = 1$, $c_1 = (d^2-1)/d$, $c_2 = a_2 + (d-1)a_1 = (d-1)(2d^2-1)/(2d^2)$, and for all $n \ge 3$,
+\[
+  c_n = a_n + (d-1)a_{n-1} \le d a_2 = \frac{(d-1)(2d-1)}{2d}.
+\]
+Combining with part~(a) cancels the $s^0$ and $s^1$ terms identically and yields
+\begin{align*}
+  F(d,s) &\le \left(c_2 - \frac{(d^2-1)(d-2)}{2d^2}\right)s^2 + \frac{(d-1)(2d-1)}{2d}\frac{s^3}{1-s} \\
+  &= \frac{s^2}{1-s}\left[\frac{d^3-1}{2d^2}(1-s) + \frac{(d-1)(2d-1)}{2d}\,s\right].
+\end{align*}
+The affine function of $s$ inside the brackets takes value $\frac{d^3-1}{2d^2} < \frac{d}{2} < \frac{3}{4}d$ at $s = 0$, and at $s = \frac{1}{2}$ takes value $\frac{(d-1)(3d^2+1)}{4d^2} < \frac{3}{4}d$ (since $(d-1)(3d^2+1) = 3d^3 - 3d^2 + d - 1 < 3d^3$ for all $d \ge 2$). Hence~\eqref{eq:F-ub} holds for all $s \in (0,\frac{1}{2}]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:shells}(iii)]
+We split $s = t^d \in (0,1)$ into two regimes.
+
+\emph{Regime 1: $s \in [\tfrac{1}{2}, 1)$.} Choose $u_t := t$ (the coordinate function $u(x) = x_1$). Since $x^d = 1 - s \le s = t^d$, we have $x \le t < 1$, hence $x^2 - t^2 \le 0$. Substituting $u_t = t$ into~\eqref{eq:P0-def} and~\eqref{eq:P1-def} gives
+\[
+  P_0(t) = x(1-s) - (1 + t s) < 1 - 1 = 0, \qquad P_1(t) = t^{d-1}(x^2 - t^2) - (1 - x^2) \le -(1-x^2) < 0.
+\]
+Thus $B_{\mathrm{quad}}(t;\beta) < 0$ for all $\beta \ge 0$.
+
+\emph{Regime 2: $s \in (0, \tfrac{1}{2}]$.} Choose $u_t := t^d = s$. First we verify $P_1(s) < 0$. If $d = 2$, $P_1(s) = t^3(1 - 2t^2) - t^2 = -t^2(1 - t + 2t^3) < 0$. If $d \ge 3$, then $x^2 - t^2 = \frac{2}{d}\int_{\ln s}^{\ln(1-s)} e^{(2/d)u}\,du \le \frac{2}{d}\ln(1/s)$ and $t^{d-3} \le 1$, while $1 - x^2 \ge \frac{2}{d}s$; since $s\ln(1/s) \le e^{-1} < 1$,
+\[
+  P_1(s) = t^{d-3} s^2 (x^2 - t^2) - (1 - x^2) \le \frac{2}{d} s\big(s\ln(1/s) - 1\big) < 0.
+\]
+Next we show $B_c(s) < 0$. Regrouping~\eqref{eq:P0-def} and~\eqref{eq:P1-def} at $u_t = s$ and dropping $-t^{d-1}s^2 < 0$ gives
+\[
+  B_c(s) < F(d,s) + N(d,s) + P(d,s),
+\]
+where $F(d,s)$ is as in Lemma~\ref{lem:elem-shell}(b),
+\[
+  N(d,s) := -\frac{x}{1-s}\,s t^{d-1}\big(2d - (d-1+s)t^{d-1}\big),
+  \qquad
+  P(d,s) := \frac{d^2-1}{2}\,t^{d-3}s^2(x^2 - t^2).
+\]
+Since $d - 1 + s < d$, we have $|N(d,s)| > N_0(d,s) := \frac{x}{1-s}\,d s t^{d-1}(2 - t^{d-1})$. By Lemma~\ref{lem:elem-shell}(a),
+\[
+  P(d,s) \le P_0'(d,s) := \frac{d^2-1}{d}(1-2s)s^2\,\frac{t^{d/2-2}}{x^{d/2-1}}.
+\]
+Using $s = t^d$ and $1 - s = x^d$, the ratio $P_0'(d,s)/N_0(d,s)$ simplifies exactly to
+\begin{equation}\label{eq:ratio-PN}
+  \frac{P_0'(d,s)}{N_0(d,s)} = \frac{d^2-1}{d^2}\,\frac{1-2s}{2 - t^{d-1}}\,x^{d/2} t^{d/2-1}
+  = \frac{d^2-1}{d^2}\,\frac{(1-2s)(1-s)^{1/2} s^{1/2-1/d}}{2 - s^{(d-1)/d}}.
+\end{equation}
+We bound~\eqref{eq:ratio-PN} by $\frac{56}{137}$ for every $d \ge 2$ and $s \in (0, \frac{1}{2}]$:
+\begin{itemize}
+  \item For $d = 2$, setting $u := \sqrt{s} \in (0, 1/\sqrt{2}]$ and using $(1-u^2)^{1/2} \le 1 - u^2/2$ and $15 u^4 \le \frac{15}{2} u^2$, we have
+  \begin{align*}
+    8(2 - u) - 15(1 - 2u^2)(1 - u^2/2)
+    &= 1 - 8u + \frac{75}{2} u^2 - 15 u^4 \\
+    &\ge 30 u^2 - 8 u + 1 = 30\Big(u - \frac{2}{15}\Big)^2 + \frac{7}{15} > 0.
+  \end{align*}
+  Hence $\frac{P_0'}{N_0} \le \frac{3}{4}\cdot\frac{8}{15} = \frac{2}{5} < \frac{56}{137}$.
+  \item For $d \ge 3$, we have $\frac{1}{2} - \frac{1}{d} \ge \frac{1}{6}$ so $s^{1/2-1/d} \le s^{1/6}$, while $s^{(d-1)/d} \le (1/2)^{2/3} < \frac{63}{100}$ (since $(\frac{63}{100})^3 = \frac{250047}{1000000} > \frac{1}{4}$), giving $2 - s^{(d-1)/d} > \frac{137}{100}$. By AM-GM on $(1-2s)^6(2s)$,
+  \[
+    (1-2s)^6 s = \frac{1}{2}(1-2s)^6(2s) \le \frac{1}{2}\cdot\frac{6^6}{7^7} = \frac{23328}{823543} < \left(\frac{56}{100}\right)^6,
+  \]
+  so $(1-2s)(1-s)^{1/2}s^{1/6} < \frac{56}{100}$. Thus $\frac{P_0'}{N_0} < \frac{56/100}{137/100} = \frac{56}{137}$.
+\end{itemize}
+Finally, since $s \in (0,\frac{1}{2}]$, we have $x t^{d-1} = s((1-s)/s)^{1/d} \ge s$ and $t^{d-1} = s^{(d-1)/d} \le \frac{1}{\sqrt{2}} < \frac{7072}{10000}$ (as $7072^2 \cdot 2 > 10000^2$), so $N_0(d,s) > \frac{12928}{10000}\,d\,\frac{s^2}{1-s}$. Combining this with Lemma~\ref{lem:elem-shell}(b) gives
+\[
+  B_c(s) < F(d,s) - \left(1 - \frac{56}{137}\right)N_0(d,s)
+  < \left(\frac{3}{4} - \frac{81}{137}\cdot\frac{12928}{10000}\right) d\,\frac{s^2}{1-s}
+  = -\frac{4917}{342500}\,d\,\frac{s^2}{1-s} < 0. \qedhere
+\]
+\end{proof}
+
+\section{Thin \texorpdfstring{$B_d$}{Bd}-Symmetric Cavities and Proof of Theorem~\ref{thm:shells}(iv)}\label{sec:cavities}
+
+To break ball maximality for arbitrarily large $\beta > 0$, we replace the spherical cavity $B_r$ by a $B_d$-symmetric star-shaped cavity $r K_\eta$ whose harmonic polarization-to-volume ratio is arbitrarily large.
+
+\subsection{Explicit Polynomial Thin Cross and Box Polarization Lower Bound}
+
+Let $B_d \subset O(d)$ be the hyperoctahedral group generated by coordinate reflections $x_j \mapsto -x_j$ and coordinate permutations. For any compact $B_d$-symmetric body $K \subset \R^d$ with smooth boundary, define its \emph{harmonic polarization} (P\'{o}lya-Szeg\H{o} virtual mass plus volume) by
+\begin{equation}\label{eq:polarization-def}
+  P(K) := \inf \left\{ \int_{\R^d} |\nabla v|^2\,dx : v \in \dot{H}^1(\R^d),\; v(x) = x_1 \text{ on } K \right\},
+\end{equation}
+where $\dot{H}^1(\R^d)$ is the completion of $C_c^\infty(\R^d)$ under the Dirichlet norm $\|\nabla v\|_{L^2(\R^d)}$. (For $d = 2$, since $K$ is symmetric under $x_1 \mapsto -x_1$, we restrict to functions odd in $x_1$, which fixes the additive constant to $0$.) By $B_d$-symmetry, the infimum is identical for every coordinate $x_i$ ($i = 1,\dots,d$), and the polarization tensor is $P(K) I_d$.
+
+\begin{definition}[Explicit smooth thin-cross cavity]\label{def:Keta}
+For $d \ge 2$ and $\eta \in (0, 1)$, define
+\begin{equation}\label{eq:Keta}
+  K_\eta := \left\{ x \in \R^d : F_\eta(x) := |x|^2 + \frac{1}{\eta^{2d}}\prod_{j=1}^d x_j^2 \le \frac{1}{4} \right\}.
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Geometry and polarization blowup of $K_\eta$]\label{lem:Keta-props}
+For every $d \ge 2$ and $\eta \in (0,1)$:
+\begin{enumerate}
+  \item[\emph{(i)}] $K_\eta \subset \overline{B_{1/2}}$ is $B_d$-symmetric, strictly star-shaped with respect to $0$, and has $C^\infty$ boundary $\partial K_\eta = \{\rho_\eta(\theta)\theta : \theta \in \Sph^{d-1}\}$ diffeomorphic to $\Sph^{d-1}$; in particular, $K_\eta$ is $C^\infty$-diffeomorphic to the closed unit ball $\overline{B_1}$.
+  \item[\emph{(ii)}] The volume satisfies $|K_\eta| \le 2 d \eta$.
+  \item[\emph{(iii)}] The polarization satisfies the uniform lower bound
+  \begin{equation}\label{eq:P-box-lb}
+    P(K_\eta) \ge \frac{1}{6 \cdot 2^d \, d^{d/2}} > 0,
+  \end{equation}
+  and hence $P(K_\eta)/|K_\eta| \ge (12 d \cdot 2^d d^{d/2} \eta)^{-1} \to +\infty$ as $\eta \to 0^+$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Writing $x = \rho\theta$ ($\rho \ge 0$, $\theta \in \Sph^{d-1}$), we have $F_\eta(\rho\theta) = \rho^2 + \eta^{-2d}\rho^{2d}\prod_{j=1}^d \theta_j^2$. For every fixed $\theta$, $\partial_\rho F_\eta(\rho\theta) \ge 2\rho > 0$ for all $\rho > 0$, while $F_\eta(0) = 0$ and $F_\eta(\tfrac{1}{2}\theta) \ge \frac{1}{4}$. By the implicit function theorem, $\rho_\eta \in C^\infty(\Sph^{d-1})$ with $0 < \rho_\eta(\theta) \le \frac{1}{2}$, and a smooth radial reparametrization matching $y \mapsto \rho_\eta(y/|y|)y$ near $\partial B_1$ shows $K_\eta \cong \overline{B_1}$.
+
+(ii) If $x \in K_\eta$, then $|x| \le \frac{1}{2}$ and $\prod_{j=1}^d |x_j| \le \frac{1}{2}\eta^d < \eta^d$, so at least one coordinate satisfies $|x_j| < \eta$. Thus $K_\eta \subset \bigcup_{j=1}^d \{x \in B_{1/2} : |x_j| < \eta\}$, and since $\omega_{d-1} < 2^{d-1}$,
+\[
+  |K_\eta| \le d \cdot (2\eta) \cdot \omega_{d-1}\left(\frac{1}{2}\right)^{d-1} \le 2 d \eta.
+\]
+
+(iii) Whenever $x_2 = 0$ and $|x| \le \frac{1}{2}$, we have $F_\eta(x) = |x|^2 \le \frac{1}{4}$, so $K_\eta$ contains the flat $(d-1)$-disk $D_{1/2}^{(2)} := \{x \in \R^d : x_2 = 0,\, |x| \le \frac{1}{2}\}$. Let $v \in C_c^\infty(\R^d)$ satisfy $v(x) = x_1$ on $K_\eta$. Replacing $v$ by its $x_1$-odd part $v_{\mathrm{odd}}(x) := \frac{1}{2}(v(x_1, x') - v(-x_1, x'))$ preserves the condition $v_{\mathrm{odd}}(x) = x_1$ on $K_\eta$ (by reflection symmetry of $K_\eta$) and does not increase the Dirichlet energy ($\int_{\R^d} |\nabla v_{\mathrm{odd}}|^2\,dx \le \int_{\R^d}|\nabla v|^2\,dx$). Consider the cube $Q := [0, a]^d \subset B_{1/2}$, where $a := \frac{1}{2\sqrt{d}}$. For every $x = (x_1, x_2, x'') \in Q$, since $v_{\mathrm{odd}}(0, x_2, x'') = 0$ and $v_{\mathrm{odd}}(x_1, 0, x'') = x_1$ (as $(x_1, 0, x'') \in D_{1/2}^{(2)} \subset K_\eta$), the fundamental theorem of calculus gives
+\begin{align*}
+  x_1 = v_{\mathrm{odd}}(x_1, 0, x'')
+  &= v_{\mathrm{odd}}(x_1, x_2, x'') - \int_0^{x_2} \partial_2 v_{\mathrm{odd}}(x_1, \tau, x'')\,d\tau \\
+  &= \int_0^{x_1} \partial_1 v_{\mathrm{odd}}(t, x_2, x'')\,dt - \int_0^{x_2} \partial_2 v_{\mathrm{odd}}(x_1, \tau, x'')\,d\tau.
+\end{align*}
+Squaring and applying $(A - B)^2 \le 2A^2 + 2B^2$ together with Cauchy-Schwarz on $[0, x_1]$ and $[0, x_2]$ gives
+\[
+  x_1^2 \le 2 x_1 \int_0^a |\partial_1 v_{\mathrm{odd}}(t, x_2, x'')|^2\,dt + 2 x_2 \int_0^a |\partial_2 v_{\mathrm{odd}}(x_1, \tau, x'')|^2\,d\tau.
+\]
+Integrating over $x \in Q = [0, a]^d$ (using $\int_0^a x_1^2\,dx_1 = a^3/3$ and $\int_0^a x_j\,dx_j = a^2/2$) yields
+\[
+  \frac{a^{d+2}}{3} \le a^2 \int_Q \big(|\partial_1 v_{\mathrm{odd}}|^2 + |\partial_2 v_{\mathrm{odd}}|^2\big)\,dx \le a^2 \int_{\R^d} |\nabla v_{\mathrm{odd}}|^2\,dx \le a^2 \int_{\R^d} |\nabla v|^2\,dx.
+\]
+Dividing by $a^2$, substituting $a = 1/(2\sqrt{d})$, and taking the infimum over $v$ gives $P(K_\eta) \ge a^d / 3 = \frac{1}{3 \cdot 2^d d^{d/2}} > \frac{1}{6 \cdot 2^d d^{d/2}}$, establishing~\eqref{eq:P-box-lb}.
+\end{proof}
+
+\subsection{Rigorous Variational Lower Bound on \texorpdfstring{$B_R \setminus \overline{r K_0}$}{BR minus rK0} and Proof of Theorem~\ref{thm:shells}(iv)}
+
+The next proposition proves the polarization-volume criterion by a completely self-contained variational argument requiring neither matched asymptotic expansions nor elliptic boundary regularity.
+
+\begin{proposition}[Variational polarization-volume criterion]\label{prop:cavity-lower}
+Let $d \ge 2$, $\beta > 0$, and let $K_0 \subset B_{1/2}$ be any $B_d$-symmetric compact body with $C^\infty$ boundary. For $r \in (0, 1)$, let $R := (1 + r^d |K_0|/\omega_d)^{1/d}$ and $\Omega_r := B_R \setminus \overline{r K_0}$, so $|\Omega_r| = |B_1|$. If
+\begin{equation}\label{eq:pol-crit}
+  d\,P(K_0) > \big(1 + 2(d-1)\beta\big)\,|K_0|,
+\end{equation}
+then there exists $r_0 = r_0(d, \beta, K_0) > 0$ such that for all $r \in (0, r_0)$,
+\begin{equation}\label{eq:cavity-beat}
+  \lambda_{1,\beta}(\Omega_r) > \lambda_{1,\beta}(B_1) = 1 + (d-1)\beta.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Since $K_0$ is fixed and smooth, the following positive geometric constants depend only on $(d, K_0)$:
+\begin{enumerate}
+  \item $\lambda_1^{\mathrm{LB}}(\partial K_0) > 0$, the first nonzero Laplace-Beltrami eigenvalue of $\partial K_0$;
+  \item the Dirichlet-to-tangential harmonic extension constant $C_1(K_0) < \infty$ such that for every $f \in H^1(\partial K_0)$ with $\int_{\partial K_0} f = 0$, its harmonic extension $v_{\mathrm{in}} \in H^1(K_0)$ and the unique function $v_{\mathrm{ext}} \in H_0^1(B_1)$ equal to $v_{\mathrm{in}}$ on $K_0$ and harmonic in $B_1 \setminus K_0$ satisfy
+  \[
+    \int_{K_0} |\nabla v_{\mathrm{in}}|^2\,dy + \int_{B_1} |\nabla v_{\mathrm{ext}}|^2\,dy \le C_1(K_0) \int_{\partial K_0} |\nabla_\tau f|^2\,d\sigma_y.
+  \]
+  (This follows immediately from continuity of the trace-lifting map $H^{1/2}(\partial K_0) \to H_0^1(B_1)$ and the Poincar\'{e}-bounded embedding $H^1(\partial K_0) \hookrightarrow H^{1/2}(\partial K_0)$ on mean-zero functions.)
+\end{enumerate}
+Rescaling $y = x/r$ to $r K_0 \subset B_r$, for any $f \in H^1(\partial(r K_0))$ with $\int_{\partial(r K_0)} f = 0$, the rescaled harmonic interior extension $v_{\mathrm{in},r} \in H^1(r K_0)$ and rescaled cutoff extension $v_{\mathrm{ext},r} \in H_0^1(B_r) \subset H_0^1(B_R)$ satisfy
+\begin{equation}\label{eq:rescaled-ext}
+  \int_{r K_0} |\nabla v_{\mathrm{in},r}|^2\,dx + \int_{B_R} |\nabla v_{\mathrm{ext},r}|^2\,dx
+  \le C_1(K_0)\, r \int_{\partial(r K_0)} |\nabla_\tau f|^2\,d\sigma,
+\end{equation}
+because the Dirichlet integral scales as $r^{d-2}$ whereas $\int_{\partial(r K_0)} |\nabla_\tau f|^2\,d\sigma$ scales as $r^{d-3}$.
+
+Because $\Omega_r$ is invariant under every coordinate reflection $x_j \mapsto -x_j$, the Hilbert space $H(\Omega_r)$ and both forms $A_\beta, B$ decompose orthogonally into the $2^d$ parity eigenspaces $\mathcal{E}_\sigma$ ($\sigma \in \{\pm 1\}^d$), where $u \in \mathcal{E}_\sigma$ satisfies $u(x_1,\dots,-x_j,\dots,x_d) = \sigma_j u(x)$. It suffices to prove $A_\beta(u,u) > \lambda_B B(u,u)$ on each $\mathcal{E}_\sigma$ separately (for nonzero $u$ with $\int_{\partial\Omega_r} u = 0$), where $\lambda_B := 1 + (d-1)\beta$.
+
+\medskip
+\noindent\textbf{Case 1: Odd sectors ($\sigma \neq (+1,\dots,+1)$).}
+Let $u \in \mathcal{E}_\sigma \setminus \{0\}$. Since $\sigma_j = -1$ for some $j$, oddness implies $\int_{\partial(r K_0)} u\,d\sigma = 0$ and $\int_{\partial B_R} u\,d\sigma = 0$ automatically. Let $v_{\mathrm{in},r} \in H^1(r K_0)$ and $v_{\mathrm{ext},r} \in H_0^1(B_r)$ be the extensions of $f := u|_{\partial(r K_0)}$ from~\eqref{eq:rescaled-ext}, and define $\tilde{u} \in H^1(B_R)$ by $\tilde{u} = u$ on $\Omega_r$ and $\tilde{u} = v_{\mathrm{in},r}$ on $r K_0$. Decompose $u|_{\partial B_R} = u_1 + u_{\ge 2}$ into degree-$1$ and degree $\ge 2$ spherical harmonics on $\partial B_R$, let $h_1, h_{\ge 2}$ be their harmonic extensions to $B_R$, and write $\tilde{u} = h_1 + h_{\ge 2} + w$ with $w \in H_0^1(B_R)$. By $H^1(B_R)$-orthogonality of $\mathcal{H}_1$, $\mathcal{H}_{\ge 2}$, and $H_0^1(B_R)$,
+\begin{equation}\label{eq:orth-split}
+  \int_{\Omega_r} |\nabla u|^2\,dx = \int_{B_R} |\nabla h_1|^2\,dx + \int_{B_R} |\nabla h_{\ge 2}|^2\,dx + \int_{B_R} |\nabla w|^2\,dx - \int_{r K_0} |\nabla v_{\mathrm{in},r}|^2\,dx.
+\end{equation}
+Let $\chi \in C_c^\infty(B_1)$ satisfy $\chi \equiv 1$ on $B_{1/2}$, and define $\psi_r(x) := \chi(x/r) h_{\ge 2}(x) \in H_0^1(B_r) \subset H_0^1(B_R)$. Writing $h_{\ge 2}(\rho\theta) = \sum_{\ell \ge 2} (\rho/R)^\ell u_\ell(\theta)$ with $\sum_{\ell \ge 2} \|u_\ell\|_{L^2(\Sph^{d-1})}^2 = R^{-(d-1)}\|u_{\ge 2}\|_{L^2(\partial B_R)}^2$, orthogonality of spherical harmonics on spheres and Green's identity on $B_r$ give, for all $r \le \frac{1}{2}$ (so $r/R \le \frac{1}{2}$ and $\ell(r/R)^{2\ell-4} \le 2$ for all $\ell \ge 2$),
+\begin{align*}
+  \int_{B_r} |\nabla h_{\ge 2}|^2\,dx &= \sum_{\ell \ge 2} \ell R^{d-2}\left(\frac{r}{R}\right)^{2\ell+d-2}\|u_\ell\|_{L^2(\Sph^{d-1})}^2 \le 2 R^{-1}\left(\frac{r}{R}\right)^{d+2}\|u_{\ge 2}\|_{L^2(\partial B_R)}^2, \\
+  \frac{1}{r^2}\int_{B_r} h_{\ge 2}^2\,dx &= \sum_{\ell \ge 2} \frac{R^{d-2}}{2\ell+d}\left(\frac{r}{R}\right)^{2\ell+d-2}\|u_\ell\|_{L^2(\Sph^{d-1})}^2 \le \frac{R^{-1}}{d+4}\left(\frac{r}{R}\right)^{d+2}\|u_{\ge 2}\|_{L^2(\partial B_R)}^2.
+\end{align*}
+Since $|\nabla\psi_r|^2 \le 2|\nabla h_{\ge 2}|^2 + 2 r^{-2}\|\nabla\chi\|_\infty^2 h_{\ge 2}^2$ and $R \ge 1$, setting $C_2(d) := 4 + \frac{2\|\nabla\chi\|_\infty^2}{d+4}$ yields
+\begin{equation}\label{eq:hge2-cutoff}
+  \int_{B_R} |\nabla \psi_r|^2\,dx \le C_2(d)\left(\frac{r}{R}\right)^{d+2} \|u_{\ge 2}\|_{L^2(\partial B_R)}^2.
+\end{equation}
+Now set $\hat{w} := w - v_{\mathrm{ext},r} + \psi_r \in H_0^1(B_R) \cap \mathcal{E}_\sigma$. On $r K_0 \subset B_{r/2}$, we have $v_{\mathrm{ext},r} = v_{\mathrm{in},r} = \tilde{u}$ and $\psi_r = h_{\ge 2}$, hence $\hat{w} = -h_1$ identically on $r K_0$. Observe that within a fixed parity sector $\mathcal{E}_\sigma$ ($\sigma \neq (+1,\dots,+1)$), either at least two components of $\sigma$ equal $-1$ (in which case $u_1 \equiv 0$, $h_1 \equiv 0$, and~\eqref{eq:what-lb} holds trivially), or exactly one component satisfies $\sigma_i = -1$ and $\sigma_j = +1$ for $j \neq i$. In the latter case, $u_1(\theta) = a_i \theta_i$ and $h_1(x) = R^{-1} a_i x_i$ (so $\|u_1\|_{L^2(\partial B_R)}^2 = \frac{R^{d-1}|\Sph^{d-1}|}{d} a_i^2$), while $\hat{w} \in \mathcal{E}_\sigma$ is odd in $x_i$ and extends by $0$ outside $B_R$ to an admissible function in $\dot{H}^1(\R^d)$ equal to $-R^{-1} a_i x_i$ on $r K_0$. By $B_d$-symmetry (permuting $x_i$ with $x_1$) and scaling $y = x/r$ in~\eqref{eq:polarization-def}, we obtain the exact non-asymptotic lower bound
+\begin{equation}\label{eq:what-lb}
+  \int_{B_R} |\nabla \hat{w}|^2\,dx = \int_{\R^d} |\nabla \hat{w}|^2\,dx \ge \frac{r^d}{R^2}\,P(K_0)\,a_i^2 = \frac{d\,P(K_0)}{|\Sph^{d-1}|}\,\frac{r^d}{R^{d+1}}\,\|u_1\|_{L^2(\partial B_R)}^2.
+\end{equation}
+Applying Young's inequality $|\nabla w|^2 = |\nabla(\hat{w} + v_{\mathrm{ext},r} - \psi_r)|^2 \ge (1 - \delta)|\nabla\hat{w}|^2 - \frac{2}{\delta}(|\nabla v_{\mathrm{ext},r}|^2 + |\nabla\psi_r|^2)$ with $\delta := r^{1/2}$ and combining~\eqref{eq:rescaled-ext},~\eqref{eq:orth-split},~\eqref{eq:hge2-cutoff}, and~\eqref{eq:what-lb}, we obtain
+\begin{align}
+  A_\beta(u,u) - \lambda_B B(u,u) &\ge \left[\frac{1}{R} + \frac{(d-1)\beta}{R^2} - \lambda_B + (1 - r^{1/2})\frac{d\,P(K_0)}{|\Sph^{d-1}|}\frac{r^d}{R^{d+1}}\right] \|u_1\|_{L^2(\partial B_R)}^2 \nonumber\\
+  &\quad + \left[\frac{2}{R} + \frac{2d\beta}{R^2} - \lambda_B - 2 C_2(d) r^{d+3/2}\right] \|u_{\ge 2}\|_{L^2(\partial B_R)}^2 \nonumber\\
+  &\quad + \left[\beta - C_1(K_0)(r + 2 r^{1/2})\right] \int_{\partial(r K_0)} |\nabla_\tau u|^2\,d\sigma - \lambda_B \int_{\partial(r K_0)} u^2\,d\sigma. \label{eq:odd-master}
+\end{align}
+Let us check the signs of all three brackets in~\eqref{eq:odd-master} as $r \to 0^+$:
+\begin{itemize}
+  \item Since $R = (1 + r^d|K_0|/\omega_d)^{1/d} = 1 + \frac{|K_0|}{|\Sph^{d-1}|}r^d + O(r^{2d})$, the first bracket equals
+  \[
+    \frac{d\,P(K_0) - (1 + 2(d-1)\beta)|K_0|}{|\Sph^{d-1}|}\,r^d + O(r^{d+1/2}),
+  \]
+  which is strictly positive for all small $r > 0$ by~\eqref{eq:pol-crit}.
+  \item The second bracket converges to $2 + 2d\beta - (1 + (d-1)\beta) = 1 + (d+1)\beta > 1 > 0$.
+  \item For $r$ small enough that $C_1(K_0)(r + 2r^{1/2}) \le \beta/2$, the third line is bounded below by $\big(\frac{\beta \lambda_1^{\mathrm{LB}}(\partial K_0)}{2 r^2} - \lambda_B\big)\|u\|_{L^2(\partial(r K_0))}^2 > 0$.
+\end{itemize}
+Hence $A_\beta(u,u) > \lambda_B B(u,u)$ for every nonzero $u \in \mathcal{E}_\sigma$ once $r > 0$ is sufficiently small.
+
+\medskip
+\noindent\textbf{Case 2: All-even sector ($\sigma = (+1,\dots,+1)$).}
+Let $u \in \mathcal{E}_{+\cdots+} \setminus \{0\}$ satisfy $\int_{\partial\Omega_r} u\,d\sigma = 0$. Set $c_{\mathrm{out}} := \fint_{\partial B_R} u\,d\sigma$, $c_{\mathrm{in}} := \fint_{\partial(r K_0)} u\,d\sigma$, $u_{\mathrm{out}}^\perp := u|_{\partial B_R} - c_{\mathrm{out}}$, and $u_{\mathrm{in}}^\perp := u|_{\partial(r K_0)} - c_{\mathrm{in}}$. Because $u$ is even in every coordinate, $u_{\mathrm{out}}^\perp$ has no $\ell = 1$ spherical harmonic component, so its harmonic extension $h_{\ge 2}$ to $B_R$ starts at $\ell \ge 2$. From $\int_{\partial\Omega_r} u = 0$, we have $|\partial B_R|c_{\mathrm{out}} + |\partial(r K_0)|c_{\mathrm{in}} = 0$, which yields the exact identity
+\begin{equation}\label{eq:even-mass}
+  |\partial B_R|c_{\mathrm{out}}^2 + |\partial(r K_0)|c_{\mathrm{in}}^2
+  = \frac{|\partial B_R|\,|\partial(r K_0)|}{|\partial B_R| + |\partial(r K_0)|}(c_{\mathrm{in}} - c_{\mathrm{out}})^2
+  < |\partial K_0|\,r^{d-1}(c_{\mathrm{in}} - c_{\mathrm{out}})^2.
+\end{equation}
+Extending $u_{\mathrm{in}}^\perp$ by $v_{\mathrm{in},r}$ inside $r K_0$ and setting $\tilde{u} := c_{\mathrm{in}} + v_{\mathrm{in},r}$ on $r K_0$, we decompose $\tilde{u} = c_{\mathrm{out}} + h_{\ge 2} + w$ with $w \in H_0^1(B_R)$ and set $\hat{w} := w - v_{\mathrm{ext},r} + \psi_r \in H_0^1(B_R)$, where $\psi_r = \chi(x/r)h_{\ge 2}$ as in~\eqref{eq:hge2-cutoff}. On $r K_0$, $\hat{w} = c_{\mathrm{in}} - c_{\mathrm{out}}$ is constant, so
+\[
+  \int_{B_R} |\nabla\hat{w}|^2\,dx \ge \CapOp(r K_0, B_R)\,(c_{\mathrm{in}} - c_{\mathrm{out}})^2,
+\]
+where $\CapOp(r K_0, B_R)$ is the electrostatic capacity of $r K_0$ in $B_R$. Since $K_0$ contains a small ball $B_{\rho_0}$, monotonicity of capacity gives $\CapOp(r K_0, B_R) \ge c_0 r^{d-2}$ ($d \ge 3$) or $\CapOp(r K_0, B_R) \ge c_0 / \ln(1/r)$ ($d = 2$). Using Young's inequality with $\delta = \frac{1}{2}$ and~\eqref{eq:even-mass}, the constant-mode contribution to $A_\beta(u,u) - \lambda_B B(u,u)$ is bounded below by
+\[
+  \Big(\tfrac{1}{2}\CapOp(r K_0, B_R) - \lambda_B |\partial K_0|\,r^{d-1}\Big)(c_{\mathrm{in}} - c_{\mathrm{out}})^2 > 0
+\]
+for all sufficiently small $r > 0$, while the $u_{\mathrm{out}}^\perp$ and $u_{\mathrm{in}}^\perp$ terms are bounded below by $\big(\frac{2}{R} + \frac{2d\beta}{R^2} - \lambda_B - 4C_2 r^{d+2}\big)\|u_{\mathrm{out}}^\perp\|_{L^2(\partial B_R)}^2$ and $\big(\frac{\beta \lambda_1^{\mathrm{LB}}(\partial K_0)}{2 r^2} - \lambda_B\big)\|u_{\mathrm{in}}^\perp\|_{L^2(\partial(r K_0))}^2$ (for $r$ small enough that $4 C_1(K_0) r \le \beta/2$), both strictly positive for small $r > 0$. This completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:shells}(iv)]
+Given any $d \ge 2$ and $\beta > 0$, Lemma~\ref{lem:Keta-props}(ii) and~(iii) guarantee that for $\eta > 0$ sufficiently small, the smooth $B_d$-symmetric body $K_\eta$ satisfies $d\,P(K_\eta) > (1 + 2(d-1)\beta)|K_\eta|$. Proposition~\ref{prop:cavity-lower} with $K_0 = K_\eta$ then yields $r > 0$ such that $\lambda_{1,\beta}(B_R \setminus \overline{r K_\eta}) > \lambda_{1,\beta}(B_1)$.
+\end{proof}
+
+\section{Exponentially Flared Tunnel Surgery and Proof of Theorem~\ref{thm:global-refutation}}\label{sec:tunnel}
+
+Let $d \ge 3$ and $\beta > 0$. By Theorem~\ref{thm:shells}(iv), there exists a smooth $B_d$-symmetric star-shaped cavity $K := r K_\eta \Subset B_R$ (with $R = (1 + |K|/\omega_d)^{1/d}$) such that $\Omega_0 := B_R \setminus \overline{K}$ has volume $|\Omega_0| = |B_1|$ and satisfies $\lambda_{1,\beta}(\Omega_0) > \lambda_{1,\beta}(B_1)$. We now connect $K$ to the exterior $\R^d \setminus B_R$ along the positive $x_1$-axis by a smooth \emph{exponentially flared} tunnel whose radius vanishes as $\varepsilon \to 0^+$.
+
+\subsection{Geometric Construction of the Smooth Topological Ball \texorpdfstring{$\Omega_\varepsilon$}{Omega-eps}}
+
+Write points of $\R^d$ as $x = (z, x') \in \R \times \R^{d-1}$. By $B_d$-symmetry of $K$, the boundary $\partial K$ intersects the positive $x_1$-axis orthogonally at a unique point $p_{\mathrm{in}} = (z_1, 0)$ with $0 < z_1 < R$, and $\partial B_R$ intersects the positive $x_1$-axis orthogonally at $p_{\mathrm{out}} = (z_2, 0)$ with $z_2 := R$. Fix a flare parameter $\alpha > 0$ large enough that
+\begin{equation}\label{eq:alpha-choice}
+  \beta \alpha^2 > \lambda_{1,\beta}(\Omega_0).
+\end{equation}
+For $\varepsilon > 0$ sufficiently small, define the exponentially flared radial profile
+\begin{equation}\label{eq:flared-profile-exact}
+  \rho_\varepsilon(z) := \varepsilon \exp\!\left(\frac{2\alpha (z - z_1)}{d - 2}\right), \qquad z \in [z_1, z_2],
+\end{equation}
+so that $\rho_\varepsilon(z)^{d-2} = \varepsilon^{d-2} e^{2\alpha(z - z_1)}$ and $|\rho'_\varepsilon(z)| = \frac{2\alpha}{d-2}\rho_\varepsilon(z) = O(\varepsilon)$ uniformly on $[z_1, z_2]$.
+
+Define the flared cylindrical shaft $T_{\varepsilon}^0 := \{(z, x') : z \in [z_1 + \kappa\varepsilon, z_2 - \kappa\varepsilon],\, |x'| < \rho_\varepsilon(z)\}$ (for a fixed constant $\kappa > 0$ large enough that smooth axisymmetric quarter-circle fillets of radius $\Theta(\varepsilon)$ join $\partial T_\varepsilon^0$ smoothly to $\partial K$ near $p_{\mathrm{in}}$ and to $\partial B_R$ near $p_{\mathrm{out}}$). Let $T_\varepsilon$ denote the resulting smoothed tunnel, and define
+\begin{equation}\label{eq:Omega-eps}
+  \Omega_\varepsilon := B_R \setminus \big(\overline{K} \cup \overline{T_\varepsilon}\big).
+\end{equation}
+Let us record the exact topological and metric properties of $\Omega_\varepsilon$:
+\begin{enumerate}
+  \item \textbf{Diffeomorphism to the ball:} Because $K$ is star-shaped (hence diffeomorphic to $\overline{B_1}$) and $T_\varepsilon$ is a smooth tubular neighborhood of the radial segment $L := [z_1, z_2] \times \{0\}$ meeting $\partial K$ and $\partial B_R$ transversely, the removed set $\overline{K} \cup \overline{T_\varepsilon}$ is a smooth closed $d$-ball meeting $\partial B_R$ in a single $(d-1)$-disk. Hence $\Omega_\varepsilon$ is obtained from $B_R$ by an ambient $C^\infty$ isotopy pushing a polar cap of $\partial B_R$ inward along the $x_1$-axis, so $\Omega_\varepsilon$ is $C^\infty$-diffeomorphic to $B_1$.
+  \item \textbf{Boundary decomposition:} The smooth boundary $\partial\Omega_\varepsilon$ splits into three pairwise-disjoint pieces (up to codimension-$2$ spheres):
+  \[
+    \partial\Omega_\varepsilon = \Gamma_{0,\varepsilon} \cup \Gamma_{\mathrm{tun},\varepsilon} \cup C_\varepsilon,
+  \]
+  where $\Gamma_{0,\varepsilon} := \partial\Omega_0 \setminus (D_{\mathrm{in},\varepsilon} \cup D_{\mathrm{out},\varepsilon})$ is $\partial\Omega_0$ minus two small geodesic disks of radii $\rho_{\mathrm{in},\varepsilon}, \rho_{\mathrm{out},\varepsilon} = \Theta(\varepsilon)$ centered at $p_{\mathrm{in}}, p_{\mathrm{out}}$; $\Gamma_{\mathrm{tun},\varepsilon} = \{(z, \rho_\varepsilon(z)\omega) : z \in [z_{1,\varepsilon}, z_{2,\varepsilon}],\, \omega \in \Sph^{d-2}\}$ is the flared shaft (with $z_{1,\varepsilon} = z_1 + \kappa\varepsilon$, $z_{2,\varepsilon} = z_2 - \kappa\varepsilon$); and $C_\varepsilon = C_{1,\varepsilon} \cup C_{2,\varepsilon}$ consists of the two smooth axisymmetric fillet collars of meridian arclength $O(\varepsilon)$ and cross-sectional radii $\Theta(\varepsilon)$.
+  \item \textbf{Volume and area asymptotics:} As $\varepsilon \to 0^+$, $|\Omega_0 \setminus \Omega_\varepsilon| = O(\varepsilon^{d-1}) \to 0$, $|\Gamma_{\mathrm{tun},\varepsilon}| = O(\varepsilon^{d-2}) \to 0$, and $|C_\varepsilon| = O(\varepsilon^{d-1}) \to 0$.
+\end{enumerate}
+
+\subsection{Spectral Lower Semicontinuity Under Flared Tunnel Surgery}
+
+\begin{theorem}[Exponentially flared tunnel surgery]\label{thm:tunnel-surgery}
+Let $d \ge 3$, $\beta > 0$, $\Omega_0 = B_R \setminus \overline{K}$, and $\Omega_\varepsilon$ be constructed as in~\eqref{eq:flared-profile-exact} and~\eqref{eq:Omega-eps} with fixed flare rate $\alpha > 0$. Then
+\begin{equation}\label{eq:tunnel-liminf}
+  \liminf_{\varepsilon \to 0^+} \lambda_{1,\beta}(\Omega_\varepsilon) \ge \min\!\big(\lambda_{1,\beta}(\Omega_0),\; \beta \alpha^2\big).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that there exist $\delta > 0$ and a sequence $\varepsilon_j \to 0^+$ such that $\lambda_j := \lambda_{1,\beta}(\Omega_{\varepsilon_j}) \le \Lambda := \min(\lambda_{1,\beta}(\Omega_0), \beta\alpha^2) - \delta$. Let $u_j \in H(\Omega_{\varepsilon_j})$ be the corresponding eigenfunction normalized by
+\[
+  \int_{\partial\Omega_{\varepsilon_j}} u_j\,d\sigma = 0, \qquad \int_{\partial\Omega_{\varepsilon_j}} u_j^2\,d\sigma = 1, \qquad A_\beta(u_j, u_j) = \lambda_j \le \Lambda.
+\]
+We carry out the proof in five completely explicit steps.
+
+\medskip
+\noindent\textbf{Step 1: Weak limit and $H^1$-removability of $L$ and $\{p_{\mathrm{in}}, p_{\mathrm{out}}\}$.}
+For every compact subset $E \Subset \Omega_0 \setminus L$, we have $E \subset \Omega_{\varepsilon_j}$ for all large $j$, and the uniform energy bound $\int_{\Omega_{\varepsilon_j}} |\nabla u_j|^2\,dx + \beta\int_{\partial\Omega_{\varepsilon_j}} |\nabla_\tau u_j|^2\,d\sigma \le \Lambda$ together with $\|u_j\|_{L^2(\partial\Omega_{\varepsilon_j})} = 1$ implies (by the standard Friedrichs inequality on $\Omega_0 \setminus N_\eta(L)$) that $(u_j)$ is uniformly bounded in $H^1(\Omega_0 \setminus N_\eta(L))$ and $H^1(\partial\Omega_0 \setminus (D_\eta(p_{\mathrm{in}}) \cup D_\eta(p_{\mathrm{out}})))$ for every fixed $\eta > 0$. By diagonal extraction along a subsequence, $u_j \rightharpoonup u_\infty$ weakly in $H^1_{\mathrm{loc}}(\Omega_0 \setminus L)$ and strongly in $L^2_{\mathrm{loc}}(\partial\Omega_0 \setminus \{p_{\mathrm{in}}, p_{\mathrm{out}}\})$, with
+\begin{equation}\label{eq:wlsc}
+  \int_{\Omega_0 \setminus L} |\nabla u_\infty|^2\,dx + \beta\int_{\partial\Omega_0 \setminus \{p_{\mathrm{in}}, p_{\mathrm{out}}\}} |\nabla_\tau u_\infty|^2\,d\sigma
+  \le \liminf_{j \to \infty}\left(\int_{\Omega_{\varepsilon_j}} |\nabla u_j|^2\,dx + \beta\int_{\Gamma_{0,\varepsilon_j}} |\nabla_\tau u_j|^2\,d\sigma\right).
+\end{equation}
+Because $d \ge 3$, the 1-dimensional segment $L$ has zero $H^1(\R^d)$-capacity and each puncture point in $\{p_{\mathrm{in}}, p_{\mathrm{out}}\}$ has zero $H^1(\partial\Omega_0)$-capacity: specifically, taking radial cutoff functions $\phi_m(\rho_\perp)$ vanishing on $\{\rho_\perp \le \delta_m^2\}$ and equal to $1$ on $\{\rho_\perp \ge \delta_m\}$ (linear in $\ln\rho_\perp$ when $d = 3$, where $\int |\nabla\phi_m|^2 = O(1/\ln(1/\delta_m)) \to 0$; linear in $\rho_\perp$ when $d \ge 4$, where $\int |\nabla\phi_m|^2 = O(\delta_m^{d-3}) \to 0$), testing the weak gradient of the bounded truncations $u_\infty^{(M)} := \max(-M, \min(M, u_\infty))$ against $\phi_m \varphi$ for $\varphi \in C_c^\infty(\Omega_0)$ (and analogously on $\partial\Omega_0$) shows that $u_\infty^{(M)} \in H(\Omega_0)$ with $\nabla u_\infty^{(M)} = \mathbf{1}_{\{|u_\infty| < M\}} \nabla u_\infty$ and $\nabla_\tau u_\infty^{(M)} = \mathbf{1}_{\{|u_\infty| < M\}} \nabla_\tau u_\infty$. Since $\|u_\infty^{(M)}\|_{L^2(\partial\Omega_0)} \le 1$ (by Fatou's lemma) and $\|\nabla u_\infty^{(M)}\|_{L^2(\Omega_0)}^2 + \beta\|\nabla_\tau u_\infty^{(M)}\|_{L^2(\partial\Omega_0)}^2 \le \Lambda$ uniformly in $M$, the Friedrichs inequality on $\Omega_0$ yields a uniform $H(\Omega_0)$ bound as $M \to \infty$, whence $u_\infty \in H(\Omega_0)$ with weak gradient and boundary trace extending across $L$ and $\{p_{\mathrm{in}}, p_{\mathrm{out}}\}$ without singular part.
+
+\medskip
+\noindent\textbf{Step 2: Zero mass concentration near punctures and on the smooth collars.}
+Fix a small geodesic neighborhood $D_{\tau_0}(p)$ on $\partial\Omega_0$ around $p \in \{p_{\mathrm{in}}, p_{\mathrm{out}}\}$, and fix a smooth radial cutoff $\chi_0(\tau)$ equal to $1$ on $[0, \tau_0/2]$ and $0$ on $[\frac{3}{4}\tau_0, \tau_0]$. For any $\rho \in (0, \tau_0/4)$ and $v \in H^1(D_{\tau_0}(p) \setminus D_\rho(p))$, extending $\chi_0 v$ across $\partial D_\rho(p)$ via Kelvin reflection $\tilde{v}(\tau,\omega) := (\chi_0 v)(\rho^2/\tau, \omega)$ for $\tau \in (\rho^2/\tau_0, \rho)$ and $\tilde{v} := 0$ on $D_{\rho^2/\tau_0}(p)$ yields $\tilde{v} \in H_0^1(D_{\tau_0}(p))$ matching $v$ on $D_{\tau_0/2}(p) \setminus D_\rho(p)$; under $r = \rho^2/\tau \in [\rho, \tau_0]$, the $H^1$ Jacobian factor in dimension $n := d - 1 \ge 2$ satisfies $(\rho/r)^{2n-4} \le 1$ for the Dirichlet integral and $(\rho/r)^{2n} \le 1$ for the $L^2$ norm, so $\|\tilde{v}\|_{H^1(D_{\tau_0}(p))} \le C \|v\|_{H^1(D_{\tau_0}(p) \setminus D_\rho(p))}$ uniformly in $\rho \in (0, \tau_0/4)$. Applying the $(d-1)$-dimensional Sobolev embedding $H_0^1(D_{\tau_0}(p)) \hookrightarrow L^4(D_{\tau_0}(p))$ (valid for all $d - 1 \ge 2$) and H\"{o}lder's inequality yields, for every $\eta \in (0, \tau_0/2)$,
+\[
+  \int_{D_\eta(p) \setminus D_{\rho_j}(p)} u_j^2\,d\sigma \le |D_\eta(p)|^{1/2} \|\tilde{u}_j\|_{L^4(D_{\tau_0}(p))}^2 \le C \eta^{(d-1)/2} (\Lambda + 1) \longrightarrow 0 \qquad (\eta \to 0^+),
+\]
+uniformly in $j$. Hence no $L^2$ mass concentrates near $\{p_{\mathrm{in}}, p_{\mathrm{out}}\}$, and
+\begin{equation}\label{eq:m0-conv}
+  \lim_{j \to \infty} \int_{\Gamma_{0,\varepsilon_j}} u_j^2\,d\sigma = \int_{\partial\Omega_0} u_\infty^2\,d\sigma =: m_0,
+  \qquad
+  \lim_{j \to \infty} \int_{\Gamma_{0,\varepsilon_j}} u_j\,d\sigma = \int_{\partial\Omega_0} u_\infty\,d\sigma.
+\end{equation}
+Next, consider the two smooth axisymmetric collars $C_{1,\varepsilon_j}, C_{2,\varepsilon_j}$. Parameterize $C_{i,\varepsilon_j}$ by meridian arclength $s \in [0, L_i \varepsilon_j]$ ($L_i = O(1)$) and $\omega \in \Sph^{d-2}$, where the cross-sectional radius satisfies $c_1 \varepsilon_j \le \rho(s) \le c_2 \varepsilon_j$ and $s = L_i \varepsilon_j$ is the boundary sphere $\partial D_{\rho_{i,j}} \subset \partial\Omega_0$ (of radius $\rho_{i,j} = \Theta(\varepsilon_j)$). By 1-dimensional Cauchy-Schwarz along each meridian,
+\[
+  u_j(s, \omega)^2 \le 2 u_j(L_i \varepsilon_j, \omega)^2 + 2 L_i \varepsilon_j \int_0^{L_i \varepsilon_j} |\partial_s u_j(s', \omega)|^2\,ds'.
+\]
+Integrating over $C_{i,\varepsilon_j}$ yields (with $d\mathcal{H}^{d-2}$ the $(d-2)$-dimensional Hausdorff measure on $\partial D_{\rho_{i,j}}$)
+\begin{equation}\label{eq:collar-mass}
+  \int_{C_{i,\varepsilon_j}} u_j^2\,d\sigma \le C \varepsilon_j \int_{\partial D_{\rho_{i,j}}} u_j^2\,d\mathcal{H}^{d-2} + C \varepsilon_j^2 \int_{C_{i,\varepsilon_j}} |\nabla_\tau u_j|^2\,d\sigma.
+\end{equation}
+The second term in~\eqref{eq:collar-mass} is $O(\varepsilon_j^2 \Lambda/\beta) \to 0$. For the first term, split $u_j|_{\partial D_{\rho_{i,j}}} = \bar{u}_{i,j} + \tilde{u}_{i,j}$ into its spherical mean and mean-zero part on $\partial D_{\rho_{i,j}}$. On the mean-zero part, rescaling the trace-Poincar\'{e} inequality on the unit annulus to $A_{i,j} := D_{2\rho_{i,j}}(p) \setminus D_{\rho_{i,j}}(p) \subset \Gamma_{0,\varepsilon_j}$ gives $\int_{\partial D_{\rho_{i,j}}} \tilde{u}_{i,j}^2\,d\mathcal{H}^{d-2} \le C \rho_{i,j} \int_{A_{i,j}} |\nabla_\tau u_j|^2\,d\sigma$, which upon multiplying by $\varepsilon_j$ is $O(\varepsilon_j^2 \Lambda/\beta) \to 0$. On the mean part $\bar{u}_{i,j}$, we invoke the geodesic polar trace estimate in Step~3 below, which shows $\rho_{i,j}^{d-2} \bar{u}_{i,j}^2 \to 0$ (and hence $\varepsilon_j \int_{\partial D_{\rho_{i,j}}} \bar{u}_{i,j}^2\,d\mathcal{H}^{d-2} = \Theta(\varepsilon_j \rho_{i,j}^{d-2}\bar{u}_{i,j}^2) \to 0$). Therefore
+\begin{equation}\label{eq:collar-zero}
+  \lim_{j \to \infty} \int_{C_{\varepsilon_j}} u_j^2\,d\sigma = 0.
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 3: Geodesic polar trace bound at the tunnel endpoints.}
+Around $p \in \{p_{\mathrm{in}}, p_{\mathrm{out}}\}$ on $\partial\Omega_0$, introduce geodesic polar coordinates $(\tau, \omega) \in [\rho, \tau_0] \times \Sph^{d-2}$ ($\tau_0 > 0$ fixed, $\rho = \Theta(\varepsilon_j)$), and let $\bar{u}_j(\tau) := \fint_{\Sph^{d-2}} u_j(\tau, \omega)\,d\omega$. By Cauchy-Schwarz,
+\[
+  |\bar{u}_j(\rho) - \bar{u}_j(\tau_0)| \le \int_\rho^{\tau_0} |\bar{u}'_j(\tau)|\,d\tau
+  \le \left(\int_\rho^{\tau_0} \tau^{-(d-2)}\,d\tau\right)^{1/2} \left(\int_\rho^{\tau_0} |\bar{u}'_j(\tau)|^2 \tau^{d-2}\,d\tau\right)^{1/2}.
+\]
+Since the area element on $\partial\Omega_0$ is $(1 + O(\tau^2))\tau^{d-2}\,d\tau\,d\omega$ and $|\bar{u}'_j(\tau)|^2 \le \fint_{\Sph^{d-2}} |\nabla_\tau u_j|^2\,d\omega$ by Jensen's inequality, the second integral is bounded by $C(\Lambda/\beta)$, while $\bar{u}_j(\tau_0)$ is uniformly bounded (by the trace inequality at fixed radius $\tau_0$). Evaluating the first integral yields
+\[
+  \rho^{d-2} \bar{u}_j(\rho)^2 \le
+  \begin{cases}
+    C \rho \ln(\tau_0/\rho), & d = 3, \\
+    C \rho, & d \ge 4,
+  \end{cases}
+\]
+which vanishes as $\rho = \Theta(\varepsilon_j) \to 0^+$ in every dimension $d \ge 3$. Across the collar $C_{2,\varepsilon_j}$ (parameterized by $s \in [0, L_2\varepsilon_j]$ with $s = 0$ at $z = z_{2,\varepsilon_j}$ and $s = L_2\varepsilon_j$ at $\partial D_{\rho_{2,j}}$), 1-dimensional Cauchy-Schwarz and Jensen's inequality give
+\[
+  \rho_{\varepsilon_j}(z_{2,\varepsilon_j})^{d-2}\,\big|\bar{u}_j(z_{2,\varepsilon_j}) - \bar{u}_{2,j}\big|^2
+  \le C \varepsilon_j^{d-2} \cdot \varepsilon_j \cdot \varepsilon_j^{-(d-2)} \int_{C_{2,\varepsilon_j}} |\nabla_\tau u_j|^2\,d\sigma
+  \le C \varepsilon_j (\Lambda/\beta) \longrightarrow 0,
+\]
+so the spherical average $\bar{u}_j(z_{2,\varepsilon_j})$ at the wide end $z = z_{2,\varepsilon_j}$ of the flared shaft $\Gamma_{\mathrm{tun},\varepsilon_j}$ satisfies
+\begin{equation}\label{eq:endpoint-vanish}
+  \lim_{j \to \infty} \rho_{\varepsilon_j}(z_{2,\varepsilon_j})^{d-2}\,\bar{u}_j(z_{2,\varepsilon_j})^2 = 0.
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 4: Exact integration-by-parts lower bound on the exponentially flared shaft.}
+On the flared shaft $\Gamma_{\mathrm{tun},\varepsilon_j} = \{(z, \rho_{\varepsilon_j}(z)\omega) : z \in [z_{1,\varepsilon_j}, z_{2,\varepsilon_j}],\, \omega \in \Sph^{d-2}\}$, the induced surface measure is
+\[
+  d\sigma = |\Sph^{d-2}|\,\rho_{\varepsilon_j}(z)^{d-2}\sqrt{1 + \rho'_{\varepsilon_j}(z)^2}\,dz\,d\bar{\omega}
+\]
+(with normalized spherical measure $d\bar{\omega}$), and $|\rho'_{\varepsilon_j}(z)| \le C\varepsilon_j$ uniformly on $[z_{1,\varepsilon_j}, z_{2,\varepsilon_j}]$. Decompose $u_j(z,\omega) = \bar{u}_j(z) + \tilde{u}_j(z,\omega)$ into its cross-sectional mean and mean-zero part on $\Sph^{d-2}$. By orthogonality on each cross-section and the Poincar\'{e} inequality on $\Sph^{d-2}_{\rho_{\varepsilon_j}(z)}$,
+\[
+  \int_{\Gamma_{\mathrm{tun},\varepsilon_j}} |\nabla_\tau \tilde{u}_j|^2\,d\sigma
+  \ge \frac{d-2}{\max_z \rho_{\varepsilon_j}(z)^2} \int_{\Gamma_{\mathrm{tun},\varepsilon_j}} \tilde{u}_j^2\,d\sigma,
+\]
+which forces $\int_{\Gamma_{\mathrm{tun},\varepsilon_j}} \tilde{u}_j^2\,d\sigma \le C \varepsilon_j^2 (\Lambda/\beta) \to 0$. On the radial average $\bar{u}_j(z)$, substitute $\bar{u}_j(z) = e^{-\alpha(z - z_1)} g_j(z)$ and use the elementary square identity
+\[
+  e^{2\alpha(z - z_1)}(\bar{u}'_j)^2 = (g'_j - \alpha g_j)^2 = (g'_j)^2 + \alpha^2 g_j^2 - \alpha \frac{d}{dz}\big(g_j^2\big).
+\]
+Integrating over $[z_{1,\varepsilon_j}, z_{2,\varepsilon_j}]$ and dropping $(g'_j)^2 \ge 0$ and $+\alpha g_j(z_{1,\varepsilon_j})^2 \ge 0$ gives
+\begin{align*}
+  \int_{z_{1,\varepsilon_j}}^{z_{2,\varepsilon_j}} e^{2\alpha(z-z_1)} (\bar{u}'_j)^2\,dz
+  &\ge \alpha^2 \int_{z_{1,\varepsilon_j}}^{z_{2,\varepsilon_j}} e^{2\alpha(z-z_1)} \bar{u}_j^2\,dz
+       - \alpha e^{2\alpha(z_{2,\varepsilon_j}-z_1)} \bar{u}_j(z_{2,\varepsilon_j})^2.
+\end{align*}
+Multiplying by $\beta |\Sph^{d-2}|\varepsilon_j^{d-2}(1 + O(\varepsilon_j^2))^{-1}$ and recalling $\rho_{\varepsilon_j}(z)^{d-2} = \varepsilon_j^{d-2}e^{2\alpha(z-z_1)}$ together with~\eqref{eq:endpoint-vanish} yields
+\begin{equation}\label{eq:tunnel-ibp-lb}
+  \liminf_{j \to \infty} \beta \int_{\Gamma_{\mathrm{tun},\varepsilon_j}} |\nabla_\tau u_j|^2\,d\sigma
+  \ge \beta \alpha^2\, m_{\mathrm{tun}},
+  \qquad m_{\mathrm{tun}} := \lim_{j \to \infty} \int_{\Gamma_{\mathrm{tun},\varepsilon_j}} u_j^2\,d\sigma
+\end{equation}
+(passing to a further subsequence so the limit $m_{\mathrm{tun}}$ exists).
+
+\medskip
+\noindent\textbf{Step 5: Mass conservation, mean-zero limit, and contradiction.}
+By~\eqref{eq:m0-conv} and~\eqref{eq:collar-zero}, $m_0 + m_{\mathrm{tun}} = 1$. Moreover, by Cauchy-Schwarz,
+\[
+  \left|\int_{\Gamma_{\mathrm{tun},\varepsilon_j} \cup C_{\varepsilon_j}} u_j\,d\sigma\right|
+  \le \big|\Gamma_{\mathrm{tun},\varepsilon_j} \cup C_{\varepsilon_j}\big|^{1/2} \|u_j\|_{L^2(\partial\Omega_{\varepsilon_j})}
+  = O(\varepsilon_j^{(d-2)/2}) \longrightarrow 0,
+\]
+so~\eqref{eq:m0-conv} implies $\int_{\partial\Omega_0} u_\infty\,d\sigma = 0$. Therefore $A_\beta^{\Omega_0}(u_\infty, u_\infty) \ge \lambda_{1,\beta}(\Omega_0) m_0$ (trivially if $u_\infty \equiv 0$, and by the variational characterization~\eqref{eq:rayleigh} otherwise). Summing~\eqref{eq:wlsc} and~\eqref{eq:tunnel-ibp-lb} produces
+\begin{align*}
+  \Lambda \ge \liminf_{j \to \infty} A_\beta(u_j, u_j)
+  &\ge \lambda_{1,\beta}(\Omega_0) m_0 + \beta\alpha^2 m_{\mathrm{tun}} \\
+  &\ge \min\!\big(\lambda_{1,\beta}(\Omega_0),\; \beta\alpha^2\big)(m_0 + m_{\mathrm{tun}})
+   = \min\!\big(\lambda_{1,\beta}(\Omega_0),\; \beta\alpha^2\big),
+\end{align*}
+contradicting $\Lambda = \min(\lambda_{1,\beta}(\Omega_0), \beta\alpha^2) - \delta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:global-refutation}]
+Fix $d \ge 3$ and $\beta > 0$. By Theorem~\ref{thm:shells}(iv), choose $\eta, r > 0$ so that $\Omega_0 = B_R \setminus \overline{r K_\eta}$ has $|\Omega_0| = |B_1|$ and $\lambda_{1,\beta}(\Omega_0) > \lambda_{1,\beta}(B_1)$. Fix $\alpha > \sqrt{\lambda_{1,\beta}(\Omega_0)/\beta}$, so $\min(\lambda_{1,\beta}(\Omega_0), \beta\alpha^2) = \lambda_{1,\beta}(\Omega_0)$. Let $\Omega_\varepsilon$ be the smooth topological ball from~\eqref{eq:Omega-eps}, and define its volume-normalized dilation $\widetilde{\Omega}_\varepsilon := c_\varepsilon \Omega_\varepsilon$ with $c_\varepsilon := (|B_1|/|\Omega_\varepsilon|)^{1/d}$. Since $|\Omega_\varepsilon| = |B_1| - O(\varepsilon^{d-1})$, we have $c_\varepsilon = 1 + O(\varepsilon^{d-1}) \to 1^+$ as $\varepsilon \to 0^+$. By the exact scaling law of~\eqref{eq:rayleigh},
+\[
+  \lambda_{1,\beta}(\widetilde{\Omega}_\varepsilon) = \inf_{\int_{\partial\Omega_\varepsilon} v = 0} \frac{c_\varepsilon^{-1}\int_{\Omega_\varepsilon}|\nabla v|^2 + c_\varepsilon^{-2}\beta\int_{\partial\Omega_\varepsilon}|\nabla_\tau v|^2}{\int_{\partial\Omega_\varepsilon} v^2}
+  \ge c_\varepsilon^{-2} \lambda_{1,\beta}(\Omega_\varepsilon).
+\]
+By Theorem~\ref{thm:tunnel-surgery}, $\liminf_{\varepsilon \to 0^+} \lambda_{1,\beta}(\widetilde{\Omega}_\varepsilon) \ge \lambda_{1,\beta}(\Omega_0) > \lambda_{1,\beta}(B_1)$. Hence for all sufficiently small $\varepsilon > 0$, $\widetilde{\Omega}_\varepsilon$ is a $C^\infty$ domain diffeomorphic to $B_1$ with $|\widetilde{\Omega}_\varepsilon| = |B_1|$ and $\lambda_{1,\beta}(\widetilde{\Omega}_\varepsilon) > \lambda_{1,\beta}(B_1)$.
+\end{proof}
+
+\section{All-Dimension Local Maximality and Proof of Theorem~\ref{thm:local-max}}\label{sec:local}
+
+We now prove Theorem~\ref{thm:local-max} for every $d \ge 2$ and every $\beta \ge 0$ by a direct, self-contained variational Rayleigh-Schr\"{o}dinger expansion on harmonic polynomials.
+
+\subsection{Two Elementary Spherical Harmonic Identities}
+
+\begin{lemma}[Triple-gradient and coordinate-projection identities on $\Sph^{d-1}$]\label{lem:sph-id}
+Let $d \ge 2$.
+\begin{enumerate}
+  \item[\emph{(a)}] If $f, g, h \in C^\infty(\Sph^{d-1})$ are eigenfunctions of $-\Delta_{\Sph^{d-1}}$ with eigenvalues $\mu_f, \mu_g, \mu_h$, then
+  \begin{equation}\label{eq:triple-grad}
+    \int_{\Sph^{d-1}} f\,(\nabla_\Sph g \cdot \nabla_\Sph h)\,d\omega = \frac{1}{2}(\mu_g + \mu_h - \mu_f)\int_{\Sph^{d-1}} f g h\,d\omega.
+  \end{equation}
+  \item[\emph{(b)}] Let $\eta \in \mathcal{H}_\ell(\Sph^{d-1})$ ($\ell \ge 1$) and let $\theta_1,\dots,\theta_d$ be the coordinate functions on $\Sph^{d-1}$. Then $\theta_j \eta \in \mathcal{H}_{\ell-1}(\Sph^{d-1}) \oplus \mathcal{H}_{\ell+1}(\Sph^{d-1})$, and the orthogonal projections $\Pi_{\ell \pm 1}(\theta_j \eta)$ satisfy
+  \begin{equation}\label{eq:proj-weights}
+  \begin{aligned}
+    \sum_{j=1}^d \|\Pi_{\ell-1}(\theta_j\eta)\|_{L^2(\Sph^{d-1})}^2 &= \frac{\ell}{2\ell+d-2}\|\eta\|_{L^2(\Sph^{d-1})}^2, \\
+    \sum_{j=1}^d \|\Pi_{\ell+1}(\theta_j\eta)\|_{L^2(\Sph^{d-1})}^2 &= \frac{\ell+d-2}{2\ell+d-2}\|\eta\|_{L^2(\Sph^{d-1})}^2.
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) From $\Delta_\Sph(gh) = g\Delta_\Sph h + h\Delta_\Sph g + 2\nabla_\Sph g \cdot \nabla_\Sph h$, multiplying by $f$ and integrating by parts on $\Sph^{d-1}$ gives $2\int f(\nabla_\Sph g\cdot\nabla_\Sph h) = \int (\Delta_\Sph f)gh + (\mu_g+\mu_h)\int fgh = (\mu_g + \mu_h - \mu_f)\int fgh$.
+
+(b) For every $j$, $\theta_j \eta$ is the restriction to $\Sph^{d-1}$ of the homogeneous polynomial $x_j H_\ell(x)$ of degree $\ell+1$, whose Laplacian is $2\partial_j H_\ell$ (harmonic of degree $\ell-1$); hence $\theta_j\eta \in \mathcal{H}_{\ell-1} \oplus \mathcal{H}_{\ell+1}$. Let $p_\pm := \sum_{j=1}^d \|\Pi_{\ell\pm 1}(\theta_j\eta)\|^2 / \|\eta\|^2$. Using $\sum_{j=1}^d \theta_j^2 = 1$, $\sum_{j=1}^d \theta_j \nabla_\Sph \theta_j = 0$, and $\sum_{j=1}^d |\nabla_\Sph \theta_j|^2 = d - 1$, we obtain
+\[
+  p_- + p_+ = \frac{1}{\|\eta\|^2}\sum_{j=1}^d \int_{\Sph^{d-1}} \theta_j^2 \eta^2\,d\omega = 1,
+\]
+and
+\[
+  \mu_{\ell-1} p_- + \mu_{\ell+1} p_+ = \frac{1}{\|\eta\|^2}\sum_{j=1}^d \int_{\Sph^{d-1}} |\nabla_\Sph(\theta_j\eta)|^2\,d\omega
+  = \frac{1}{\|\eta\|^2}\int_{\Sph^{d-1}}\big(|\nabla_\Sph\eta|^2 + (d-1)\eta^2\big)\,d\omega
+  = \mu_\ell + d - 1.
+\]
+Since $\mu_{\ell+1} - \mu_{\ell-1} = 2(2\ell+d-2)$ and $\mu_{\ell+1} - (\mu_\ell + d - 1) = 2\ell$, solving this $2 \times 2$ linear system yields $p_- = \frac{\ell}{2\ell+d-2}$ and $p_+ = \frac{\ell+d-2}{2\ell+d-2}$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:local-max}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local-max}]
+Let $\eta \in \mathcal{H}_\ell(\Sph^{d-1})$ ($\ell \ge 3$) satisfy $\fint_{\Sph^{d-1}}\eta^2\,d\omega = 1$, and consider $\Omega_\varepsilon = \{|x| < R_\varepsilon(x/|x|)\}$ where $R_\varepsilon(\theta) := c(\varepsilon)(1 + \varepsilon\eta(\theta))$ with $|\Omega_\varepsilon| = |B_1|$. Expanding $\fint_{\Sph^{d-1}}(1 + \varepsilon\eta)^d\,d\omega = 1 + \frac{d(d-1)}{2}\varepsilon^2 + O(\varepsilon^3)$ gives $c(\varepsilon) = 1 - \frac{d-1}{2}\varepsilon^2 + O(\varepsilon^3)$, so
+\[
+  R_\varepsilon(\theta) = 1 + \varepsilon\eta(\theta) - \frac{d-1}{2}\varepsilon^2 + O(\varepsilon^3).
+\]
+For any harmonic functions $u, v$ on a neighborhood of $\overline{B_1}$, define the perturbed excess form
+\[
+  Q_\varepsilon(u,v) := \int_{\Omega_\varepsilon} \nabla u \cdot \nabla v\,dx + \beta\int_{\partial\Omega_\varepsilon} \nabla_\tau u \cdot \nabla_\tau v\,d\sigma - \lambda_B \int_{\partial\Omega_\varepsilon} u v\,d\sigma,
+  \qquad \lambda_B := 1 + (d-1)\beta,
+\]
+with Taylor expansion $Q_\varepsilon(u,v) = Q_0(u,v) + \varepsilon Q_1(u,v) + \varepsilon^2 Q_2(u,v) + O(\varepsilon^3)$.
+
+\paragraph{Step 1: Exact diagonal second-order curvature $\sum_{j=1}^d Q_2(x_j, x_j)$.}
+Using $|\Omega_\varepsilon| = |B_1|$ (constant in $\varepsilon$), $\sum_{j=1}^d |\nabla x_j|^2 = d$, $\sum_{j=1}^d |\nabla_\tau x_j|^2 = d - 1$ pointwise on $\partial\Omega_\varepsilon$, and $\sum_{j=1}^d x_j^2 = |x|^2$, we have
+\[
+  \sum_{j=1}^d Q_\varepsilon(x_j, x_j) = d|B_1| + \beta(d-1)|\partial\Omega_\varepsilon| - \lambda_B \int_{\partial\Omega_\varepsilon} |x|^2\,d\sigma.
+\]
+Using $d\sigma = R_\varepsilon^{d-1}\sqrt{1 + |\nabla_\Sph R_\varepsilon|^2/R_\varepsilon^2}\,d\omega$ and $\fint_{\Sph^{d-1}} |\nabla_\Sph\eta|^2\,d\omega = \mu_\ell$, direct expansion to $O(\varepsilon^2)$ yields
+\begin{align*}
+  \frac{|\partial\Omega_\varepsilon|}{|\Sph^{d-1}|} &= 1 + \frac{\varepsilon^2}{2}\big(\mu_\ell - (d-1)\big) + O(\varepsilon^3), \\
+  \frac{1}{|\Sph^{d-1}|}\int_{\partial\Omega_\varepsilon}|x|^2\,d\sigma &= 1 + \frac{\varepsilon^2}{2}\big(\mu_\ell + d + 1\big) + O(\varepsilon^3).
+\end{align*}
+Substituting these into $\sum_{j=1}^d Q_\varepsilon(x_j, x_j)$, the $\beta(d-1)\mu_\ell$ terms cancel identically, leaving
+\begin{equation}\label{eq:Q2-diag}
+  \frac{1}{|\Sph^{d-1}|}\sum_{j=1}^d Q_2(x_j, x_j) = -\frac{1}{2}\Big(\mu_\ell + d + 1 + 2d(d-1)\beta\Big).
+\end{equation}
+
+\paragraph{Step 2: Exact first-order off-diagonal coupling $Q_1(x_j, \rho^k Y_k)$.}
+Let $u(x) = x_j = \rho\theta_j$ and $v(x) = \rho^k Y_k(\theta)$ with $Y_k \in \mathcal{H}_k(\Sph^{d-1})$, $k \ge 1$. On $\partial\Omega_\varepsilon$, the outward unit normal is $n_\varepsilon = e_\rho - \varepsilon\nabla_\Sph\eta + O(\varepsilon^2)$ and $d\sigma = (1 + (d-1)\varepsilon\eta + O(\varepsilon^2))d\omega$. Evaluating the three contributions to $Q_1(u,v)$:
+\begin{itemize}
+  \item Interior: $\left.\frac{d}{d\varepsilon}\right|_0 \int_{\Omega_\varepsilon} \nabla u\cdot\nabla v\,dx = \int_{\Sph^{d-1}} \eta(k\theta_j Y_k + \nabla_\Sph\theta_j\cdot\nabla_\Sph Y_k)\,d\omega$.
+  \item Boundary mass: $-\lambda_B \left.\frac{d}{d\varepsilon}\right|_0 \int_{\partial\Omega_\varepsilon} u v\,d\sigma = -\lambda_B(k+d)\int_{\Sph^{d-1}}\eta\theta_j Y_k\,d\omega$.
+  \item Boundary tangential: using $\nabla_\tau u\cdot\nabla_\tau v = \nabla u\cdot\nabla v - (\nabla u\cdot n_\varepsilon)(\nabla v\cdot n_\varepsilon)$, noting $\nabla u = e_j$ is constant and $\nabla v$ is homogeneous of degree $k - 1$, expanding to order $\varepsilon$ and multiplying by $d\sigma$ yields
+  \[
+    \beta\int_{\Sph^{d-1}}\Big[(k+d-2)\eta(\nabla_\Sph\theta_j\cdot\nabla_\Sph Y_k) + k Y_k(\nabla_\Sph\theta_j\cdot\nabla_\Sph\eta) + \theta_j(\nabla_\Sph Y_k\cdot\nabla_\Sph\eta)\Big]\,d\omega.
+  \]
+\end{itemize}
+Applying Lemma~\ref{lem:sph-id}(a) to each gradient inner product (with $\mu_1 = d-1$, $\mu_\ell = \ell(\ell+d-2)$, $\mu_k = k(k+d-2)$) gives
+\[
+  Q_1(x_j, \rho^k Y_k) = C(d,\ell,k,\beta)\int_{\Sph^{d-1}} \eta\theta_j Y_k\,d\omega,
+\]
+where direct simplification at $k = \ell - 1$ and $k = \ell + 1$ (the only degrees with $\int_{\Sph^{d-1}}\eta\theta_j Y_k \neq 0$) yields
+\begin{align*}
+  C_- &:= C(d,\ell,\ell-1,\beta) = -(d+\ell-1)\big(1 + \beta(d-\ell)\big), \\
+  C_+ &:= C(d,\ell,\ell+1,\beta) = (\ell-1)\big(1 + \beta(2d+\ell-2)\big).
+\end{align*}
+Furthermore, for $Y_k \in \mathcal{H}_k(\Sph^{d-1})$, $Q_0(\rho^k Y_k, \rho^k Y_k) = (k + \beta\mu_k - \lambda_B)\|Y_k\|_{L^2(\Sph^{d-1})}^2$, giving the positive spectral gaps
+\begin{align*}
+  D_- &:= (\ell-1) + \beta\mu_{\ell-1} - \lambda_B = (\ell-2)\big(1 + \beta(d+\ell-2)\big) > 0, \\
+  D_+ &:= (\ell+1) + \beta\mu_{\ell+1} - \lambda_B = \ell\big(1 + \beta(d+\ell)\big) > 0.
+\end{align*}
+
+\paragraph{Step 3: Exact trace via first-order harmonic polynomial perturbation.}
+Define the unique harmonic polynomial $w_j(x) := -\frac{C_-}{D_-}\rho^{\ell-1}\Pi_{\ell-1}(\theta_j\eta) - \frac{C_+}{D_+}\rho^{\ell+1}\Pi_{\ell+1}(\theta_j\eta)$, which solves the first-order Euler-Lagrange equation $Q_0(w_j, v) + Q_1(x_j, v) = 0$ for all $v \in H(B_1)$ orthogonal to $\mathcal{H}_1$. Since $\ell \ge 3$, $Q_1(x_j, x_m) = 0$ for all $j, m \in \{1,\dots,d\}$ (hence the first-order eigenvalue derivatives vanish identically, recovering~\cite[Proposition~1.6]{DKL2016}). By analytic perturbation theory for the self-adjoint pulled-back pencil on $B_1$ (see~\cite[Section~3.2]{DKL2016}), the sum of the second derivatives of the $d$ branches $\lambda_{1,\beta}(\Omega_\varepsilon),\dots,\lambda_{d,\beta}(\Omega_\varepsilon)$ at $\varepsilon = 0$ equals $2 \sum_{j=1}^d \big(Q_2(x_j, x_j) - Q_0(w_j, w_j)\big)/B_0(x_j, x_j)$, where $B_0(x_j, x_j) = |\Sph^{d-1}|/d$. (Indeed, the $d$-dimensional harmonic polynomial subspace $\operatorname{span}\{x_j + \varepsilon w_j - c_{j,\varepsilon}\}_{j=1}^d$, with constants $c_{j,\varepsilon} = O(\varepsilon^2)$ enforcing zero boundary mean on $\partial\Omega_\varepsilon$, directly realizes this exact $O(\varepsilon^2)$ trace in the Ky Fan min-max principle.) Substituting~\eqref{eq:Q2-diag} and Lemma~\ref{lem:sph-id}(b) produces~\eqref{eq:trE-exact} immediately. Since $d \ge 2$, $\ell \ge 3$, and $\beta \ge 0$ imply $\mu_\ell + d + 1 + 2d(d-1)\beta > 0$, $D_- > 0$, $D_+ > 0$, and $C_+ > 0$, the strict coercivity bound~\eqref{eq:trE-coercive} follows at once. Moreover, for any general smooth volume-preserving normal perturbation $\eta = \sum_{\ell \ge 3} \eta_\ell \in \bigoplus_{\ell \ge 3} \mathcal{H}_\ell(\Sph^{d-1})$, the diagonal term~\eqref{eq:Q2-diag} is exact and orthogonal across degrees $\ell$, while the first-order harmonic correction $w_j(\eta) \in \mathcal{H}_1^\perp$ satisfies $Q_0(w_j(\eta), w_j(\eta)) \ge 0$ by strict positivity of $Q_0$ on $\mathcal{H}_1^\perp$. Consequently,
+\[
+  \Tr\big(E_{B_1}(\eta)\big) \le -d \fint_{\Sph^{d-1}} \Big(|\nabla_\Sph \eta|^2 + \big(d + 1 + 2d(d-1)\beta\big)\eta^2\Big)\,d\omega
+  \le -d\,\|\eta\|_{H^1(\Sph^{d-1})}^2 / |\Sph^{d-1}|,
+\]
+establishing uniform $H^1(\Sph^{d-1})$-coercivity across arbitrary mixed modes $\ell \ge 3$. Combining this uniform coercivity with the nondegenerate first-order splitting on $\mathcal{H}_2(\Sph^{d-1})$~\cite[Proposition~1.6 and Section~2.2]{DKL2016} proves that $B_R$ is a strict local maximizer of $\lambda_{1,\beta}$ in every dimension $d \ge 2$ and every $\beta \ge 0$.
+\end{proof}
+
+\begin{remark}[Comparison with Dambrine, Kateb, and Lamboley~\cite{DKL2016} at $d = 2, 3$]\label{rem:dkl-typo}
+Setting $d = 2$ in~\eqref{eq:trE-exact}, the factor $1 + \beta(\ell+2)$ cancels between $C_+^2$ and $D_+$, yielding
+\[
+  \Tr\big(E_{B_1}(Y_\ell)\big)\Big|_{d=2} = -\frac{2(\ell^2-1)\big(2(\ell-2)\ell^2 \beta^2 + (\ell-2)(\ell^2-2)\beta + (\ell^2+2)\big)}{(\ell-2)\ell(1+\ell\beta)}
+\]
+(for instance, $-16(18\beta^2 + 7\beta + 11)/(3(3\beta+1))$ at $\ell = 3$ and $-15(32\beta^2 + 14\beta + 9)/(2(4\beta+1))$ at $\ell = 4$), which agrees with two independent exact symbolic and Gauss-Jacobi boundary-integral evaluations to full machine and arbitrary precision. In~\cite[eq.~(46)]{DKL2016}, the linear-in-$\beta$ term was printed with $(\ell^2+2)$ in place of $(\ell^2-2)$ (a difference of $4(\ell-2)\beta$ in the numerator, giving $11\beta$ instead of $7\beta$ at $\ell = 3$), and in~\cite[Proposition~4.3]{DKL2016} ($d=3$) a missing factor $2\ell+1$ in the denominator of $B_{\ell,\alpha}$ altered the polynomials $P_m$ of Proposition~4.4 (giving $-\frac{866}{7}$ instead of the exact $-\frac{818}{7}$ at $d=3, \ell=3, \beta=0$). Importantly, the qualitative conclusion of~\cite[Theorem~1.7]{DKL2016} (strict local maximality in $d \in \{2,3\}$) remains completely valid, and~\eqref{eq:trE-exact} gives the exact corrected formula uniformly for all $d \ge 2$. Moreover, clearing denominators in~\eqref{eq:trE-exact} and shifting $d = 2 + D$, $\ell = 3 + L$ produces a polynomial of $129$ monomials in $(D, L, \beta)$, every single one of whose integer coefficients lies in $[1, 34176]$.
+\end{remark}
+
+\section{Fixed-Perimeter Breakdown in Two Dimensions and Proof of Theorem~\ref{thm:perim-2d}}\label{sec:perim2d}
+
+\begin{proof}[Proof of Theorem~\ref{thm:perim-2d}]
+Fix an integer $k \ge 3$ and $|\varepsilon| < \pi/2$, and define the map $\Phi_{k,\varepsilon}(z) := I_0(\varepsilon)^{-1}\int_0^z e^{\varepsilon\zeta^k}\,d\zeta$ on $\D$.
+
+\paragraph{(i) Univalence, perimeter, and convexity.}
+Since $|\varepsilon| < \pi/2$, there exists $r_1 > 1$ such that $|\varepsilon| r_1^k < \pi/2$, whence $|\operatorname{Im}(\varepsilon z^k)| < \pi/2$ and $\operatorname{Re}(\Phi'_{k,\varepsilon}(z)) = I_0(\varepsilon)^{-1} e^{\operatorname{Re}(\varepsilon z^k)}\cos(\operatorname{Im}(\varepsilon z^k)) > 0$ throughout the open disk $D_{r_1} \supset \overline{\D}$. By the Noshiro-Warschawski theorem, $\Phi_{k,\varepsilon}$ is univalent on $D_{r_1}$ and hence a $C^\infty$ embedding of $\overline{\D}$ onto $\overline{\Omega_{k,\varepsilon}}$. Its boundary speed is $w_\varepsilon(\theta) := |\Phi'_{k,\varepsilon}(e^{i\theta})| = I_0(\varepsilon)^{-1}\exp(\varepsilon\cos(k\theta))$, whose integral over $\theta \in [0, 2\pi]$ equals
+\[
+  |\partial\Omega_{k,\varepsilon}| = \int_0^{2\pi} w_\varepsilon(\theta)\,d\theta = \frac{1}{I_0(\varepsilon)}\int_0^{2\pi} e^{\varepsilon\cos(k\theta)}\,d\theta = 2\pi.
+\]
+Furthermore, $1 + \operatorname{Re}\!\big(z\Phi''_{k,\varepsilon}(z)/\Phi'_{k,\varepsilon}(z)\big) = 1 + k\varepsilon\operatorname{Re}(z^k) \ge 1 - k|\varepsilon| > 0$ on $\overline{\D}$ whenever $|\varepsilon| < 1/k$, so $\Omega_{k,\varepsilon}$ is strictly convex for all $|\varepsilon| < 1/k$.
+
+\paragraph{(ii) Conformal pullback and exact second variation.}
+Pulling back $u \in H(\Omega_{k,\varepsilon})$ via $v := u \circ \Phi_{k,\varepsilon}$ on $\D$, conformal invariance of the 2-dimensional Dirichlet integral gives $\int_{\Omega_{k,\varepsilon}} |\nabla u|^2\,dx = \int_\D |\nabla v|^2\,dz$, while the boundary arclength element is $ds = w_\varepsilon(\theta)\,d\theta$ and $\partial_s u = w_\varepsilon(\theta)^{-1}\partial_\theta v$. Thus
+\begin{equation}\label{eq:2d-pullback}
+  \lambda_{1,\beta}(\Omega_{k,\varepsilon}) = \inf \left\{ \frac{\int_\D |\nabla v|^2\,dz + \beta\int_0^{2\pi} \dfrac{v'(\theta)^2}{w_\varepsilon(\theta)}\,d\theta}{\int_0^{2\pi} v(\theta)^2 w_\varepsilon(\theta)\,d\theta} : v \in H(\D) \setminus \{0\},\; \int_0^{2\pi} v(\theta) w_\varepsilon(\theta)\,d\theta = 0 \right\}.
+\end{equation}
+Because $w_\varepsilon(\theta + 2\pi/k) = w_\varepsilon(\theta)$ and $w_\varepsilon(-\theta) = w_\varepsilon(\theta)$ with $k \ge 3$, the dihedral group $D_k$ acts on the 2-dimensional first eigenspace as its irreducible 2-dimensional representation (spanned by an even eigenfunction $v^{(c)}_\varepsilon$ with $v^{(c)}_0(\theta) = \cos\theta$ and an odd eigenfunction $v^{(s)}_\varepsilon$ with $v^{(s)}_0(\theta) = \sin\theta$). Because the Fourier series of $w_\varepsilon(\theta)$ contains only frequencies $nk$ ($n \ge 0$), every function in the isotypic subspace $\overline{\operatorname{span}}\{\cos((nk \pm 1)\theta) : n \ge 0\}$ is automatically orthogonal to the constant function $1$ in $L^2(\partial\D, w_\varepsilon\,d\theta)$ to all orders in $\varepsilon$. Hence $\lambda_{1,\beta}(\Omega_{k,\varepsilon})$ retains multiplicity $2$ for small $\varepsilon$, is real-analytic in $\varepsilon$ near $0$, and can be computed purely in the mean-zero even subspace $\overline{\operatorname{span}}\{\cos((nk \pm 1)\theta) : n \ge 0\}$.
+
+Using $I_0(\varepsilon) = 1 + \frac{\varepsilon^2}{4} + O(\varepsilon^4)$, we expand $w_\varepsilon(\theta)$ and $w_\varepsilon(\theta)^{-1}$ to order $\varepsilon^2$:
+\begin{align*}
+  w_\varepsilon(\theta) &= \left(1 - \frac{\varepsilon^2}{4}\right)\!\left(1 + \varepsilon\cos(k\theta) + \frac{\varepsilon^2}{2}\cos^2(k\theta)\right) + O(\varepsilon^3) \\
+  &= 1 + \varepsilon\cos(k\theta) + \frac{\varepsilon^2}{4}\cos(2k\theta) + O(\varepsilon^3), \\
+  \frac{1}{w_\varepsilon(\theta)} &= \left(1 + \frac{\varepsilon^2}{4}\right)\!\left(1 - \varepsilon\cos(k\theta) + \frac{\varepsilon^2}{2}\cos^2(k\theta)\right) + O(\varepsilon^3) \\
+  &= 1 - \varepsilon\cos(k\theta) + \frac{\varepsilon^2}{2} + \frac{\varepsilon^2}{4}\cos(2k\theta) + O(\varepsilon^3).
+\end{align*}
+Define the normalized excess quadratic form $\mathcal{Q}_\varepsilon(v) := \frac{1}{\pi}\big(\int_\D |\nabla v|^2 + \beta\int_0^{2\pi} (v')^2 w_\varepsilon^{-1}\,d\theta - (1+\beta)\int_0^{2\pi} v^2 w_\varepsilon\,d\theta\big) = \mathcal{Q}_0 + \varepsilon\mathcal{Q}_1 + \varepsilon^2\mathcal{Q}_2 + O(\varepsilon^3)$, where for $v_m(\theta) := \cos(m\theta)$ ($m \ge 1$) we have $\frac{1}{\pi}\int_\D |\nabla(r^m\cos m\theta)|^2 = m$ and $\frac{1}{\pi}\int_0^{2\pi} v_m^2\,d\theta = 1$. Since $k \ge 3$, $\cos(k\theta)$ and $\cos(2k\theta)$ are orthogonal to $1$ and $\cos(2\theta)$, so:
+\begin{itemize}
+  \item First-order diagonal: $\mathcal{Q}_1(v_1, v_1) = 0$ (hence $\left.\frac{d}{d\varepsilon}\right|_0 \lambda_{1,\beta}(\Omega_{k,\varepsilon}) = 0$).
+  \item Second-order diagonal:
+  \[
+    \mathcal{Q}_2(v_1, v_1) = \frac{\beta}{\pi}\int_0^{2\pi} \sin^2\theta \left(\frac{1}{2} + \frac{1}{4}\cos(2k\theta)\right)d\theta - \frac{1+\beta}{\pi}\int_0^{2\pi} \cos^2\theta\left(\frac{1}{4}\cos(2k\theta)\right)d\theta = \frac{\beta}{2}.
+  \]
+  \item First-order off-diagonal coupling: $v_1$ couples only to $v_{k-1}$ and $v_{k+1}$ (as $k \ge 3$, $k - 1 \ge 2$). Using $\sin\theta\sin(m\theta) = \frac{1}{2}(\cos((m-1)\theta) - \cos((m+1)\theta))$ and $\cos\theta\cos(m\theta) = \frac{1}{2}(\cos((m-1)\theta) + \cos((m+1)\theta))$, we obtain
+  \begin{align*}
+    A_{1,-} &:= \mathcal{Q}_1(v_1, v_{k-1}) = \frac{\beta(k-1) - (1+\beta)}{2} = \frac{(k-2)\beta - 1}{2}, \\
+    A_{1,+} &:= \mathcal{Q}_1(v_1, v_{k+1}) = \frac{-\beta(k+1) - (1+\beta)}{2} = -\frac{(k+2)\beta + 1}{2}.
+  \end{align*}
+  \item Spectral gap denominators: $\mathcal{Q}_0(v_m, v_m) = m + \beta m^2 - (1 + \beta) = (m-1)(1 + (m+1)\beta)$, so
+  \[
+    D_- := \mathcal{Q}_0(v_{k-1}, v_{k-1}) = (k-2)(1 + k\beta), \qquad D_+ := \mathcal{Q}_0(v_{k+1}, v_{k+1}) = k\big(1 + (k+2)\beta\big).
+  \]
+\end{itemize}
+By second-order Rayleigh-Schr\"{o}dinger perturbation theory, the factor $1 + (k+2)\beta$ cancels identically between $A_{1,+}^2$ and $D_+$:
+\begin{align*}
+  \left.\frac{d^2}{d\varepsilon^2}\right|_{\varepsilon=0}\lambda_{1,\beta}(\Omega_{k,\varepsilon})
+  &= 2\left(\frac{\beta}{2} - \frac{A_{1,-}^2}{D_-} - \frac{A_{1,+}^2}{D_+}\right)
+   = 2\left(\frac{\beta}{2} - \frac{1 + (k+2)\beta}{4k} - \frac{((k-2)\beta - 1)^2}{4(k-2)(1 + k\beta)}\right) \\
+  &= \frac{(k-2)\beta - 1}{2}\left(\frac{1}{k} - \frac{(k-2)\beta - 1}{(k-2)(1 + k\beta)}\right)
+   = \frac{(k-1)\big((k-2)\beta - 1\big)}{k(k-2)(k\beta + 1)}.
+\end{align*}
+Part~(iii) follows immediately: for any $\beta > 0$, choosing any integer $k > 2 + 1/\beta$ makes $(k-2)\beta - 1 > 0$, so $\lambda_{1,\beta}(\Omega_{k,\varepsilon}) > 1 + \beta = \lambda_{1,\beta}(B_1)$ for all sufficiently small $\varepsilon \neq 0$, well inside the strict convexity regime $|\varepsilon| < 1/k$.
+\end{proof}
+
+\section{Formal Verification and Exact Certificates}\label{sec:verification}
+
+Every algebraic identity, rational inequality, and spectral witness used in this paper is independently machine-verified in the public MIT-licensed repository \url{https://github.com/lluiseriksson/wentzell-laplace-isoperimetric-resolution} across four layers:
+\begin{enumerate}
+  \item \textbf{Zero-float exact rational verifier (\texttt{verify/verify\_zero\_float.py}):} Enforces an AST check guaranteeing $(0, 0, 0)$ float literals, float casts, and floating-point library imports. In pure exact $\Q$ and $\Z[D,L,\beta]$, it certifies: (a)~all $129$ monomials of the shifted numerator of $-\Tr(E_{B_1}(Y_\ell))$ in Theorem~\ref{thm:local-max} have strictly positive integer coefficients in $[1, 34176]$, along with the exact $d = 2, 3$ identities of Remark~\ref{rem:dkl-typo}; (b)~every rational inequality in Theorem~\ref{thm:shells}(iii), culminating in the exact margin $\frac{81}{137}\cdot\frac{12928}{10000} - \frac{3}{4} = \frac{4917}{342500} > 0$, plus $8$ explicit rational concentric-shell counterexamples across $d \in \{2,3,4,5,6\}$ certifying all modes $\ell = 0, 1, \ge 2$ via Sylvester's criterion and Gershgorin's theorem (with rigorous geometric tail bounds on $\ln(1/t)$); (c)~the exact polynomial cancellation identity of Theorem~\ref{thm:perim-2d}; and (d)~the exact box polarization-to-volume ratio blowup and tunnel IBP identity of Theorem~\ref{thm:global-refutation}.
+  \item \textbf{50-digit arbitrary-precision verification (\texttt{verify/hp\_check.py}):} Confirms all asymptotic expansions, global shell sweeps up to $d = 50$, exact all-dimension $\Tr(E_{B_1})$ values, exact Bessel-Galerkin eigenvalues of strictly convex fixed-perimeter planar domains ($\varepsilon = 1/(2k)$), and exact 1D flared-tunnel eigenvalues $\beta(\alpha^2 + \pi^2/L^2)$ at 50 decimal digits.
+  \item \textbf{Adversarial test suite (\texttt{tests/test\_suite.py}):} Passes \texttt{pytest -W error} with six negative controls confirming sharpness of every threshold (Brock's theorem at $\beta = 0$, shell suppression at $\beta \ge (d+1)/2$, Weinstock's theorem at $\beta = 0$, subcritical $k$ in Theorem~\ref{thm:perim-2d}, failure of unflared tunnels $\alpha = 0$ at small $\beta$, and AST float-injection rejection).
+  \item \textbf{Lean~4.36.0 \texttt{Init}-only formalization (\texttt{lean/WentzellIsoperimetric.lean}):} Proves 26 universal algebraic and inequality theorems with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{native\_decide}, zero Mathlib dependencies, and audited axioms strictly contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$ (zero \texttt{Classical.choice}).
+\end{enumerate}
+
+\begin{thebibliography}{10}
+
+\bibitem{Brock2001}
+F.~Brock, \emph{An isoperimetric inequality for eigenvalues of the Stekloff problem}, ZAMM Z.\ Angew.\ Math.\ Mech.\ \textbf{81} (2001), no.~1, 69 to 71.
+
+\bibitem{DKL2016}
+M.~Dambrine, D.~Kateb, and J.~Lamboley, \emph{An extremal eigenvalue problem for the Wentzell-Laplace operator}, Ann.\ Inst.\ H.\ Poincar\'{e} C Anal.\ Non Lin\'{e}aire \textbf{33} (2016), no.~2, 409 to 450 (arXiv:1401.7098).
+
+\bibitem{DMWX2018}
+F.~Du, J.~Mao, Q.~Wang, and C.~Xia, \emph{Isoperimetric bounds for eigenvalues of the Wentzell-Laplace, the Laplacian and a biharmonic Steklov problem}, Complex Var.\ Elliptic Equ.\ \textbf{65} (2020), no.~1, 146 to 164 (arXiv:1808.10578).
+
+\bibitem{Hersch1970}
+J.~Hersch, \emph{Quatre propri\'{e}t\'{e}s isop\'{e}rim\'{e}triques de membranes sph\'{e}riques homog\`{e}nes}, C.\ R.\ Acad.\ Sci.\ Paris S\'{e}r.\ A-B \textbf{270} (1970), A1645 to A1648.
+
+\bibitem{Ndiaye2020}
+A.~Ndiaye, \emph{Isoperimetric bounds for Wentzell-Laplace eigenvalues on Riemannian manifolds}, arXiv:2005.12750 (2020).
+
+\bibitem{PolyaSzego1951}
+G.~P\'{o}lya and G.~Szeg\H{o}, \emph{Isoperimetric Inequalities in Mathematical Physics}, Annals of Mathematics Studies, no.~27, Princeton University Press, Princeton, NJ, 1951.
+
+\bibitem{WangXia2018}
+Q.~Wang and C.~Xia, \emph{Eigenvalues of the Wentzell-Laplace operator and of the fourth order Steklov problems}, J.\ Differential Equations \textbf{264} (2018), no.~10, 6486 to 6506.
+
+\bibitem{Weinstock1954}
+R.~Weinstock, \emph{Inequalities for a classical eigenvalue problem}, J.\ Rational Mech.\ Anal.\ \textbf{3} (1954), 745 to 753.
+
+\end{thebibliography}
+
+\end{document}

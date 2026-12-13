@@ -1,0 +1,85 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  python-and-prose:
+    name: Zero-Float, 50-Digit, Pytest, and Prose Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python test dependencies
+        run: python -m pip install --upgrade pip mpmath pytest
+
+      - name: Layer 1 - Zero-float exact rational verification
+        run: python3 verify/verify_zero_float.py
+
+      - name: Layer 2 - 50-digit mpmath verification
+        run: python3 verify/hp_check.py
+
+      - name: Layer 3 - Adversarial pytest suite
+        run: pytest -W error -v tests/test_suite.py
+
+      - name: Prose dash audit on manuscript and README
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          for rel in ["paper/main.tex", "README.md"]:
+              txt = pathlib.Path(rel).read_text(encoding="utf-8")
+              bad = [(tok, txt.count(tok)) for tok in ["--", "\u2014", "\u2013"] if txt.count(tok)]
+              assert not bad, f"Prohibited dashes in {rel}: {bad}"
+          print("PROSE_DASH_AUDIT_PASS")
+          PY
+
+  lean-4:
+    name: Lean 4.36.0 Init-Only Build and Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lean 4 library with -DwarningAsError=true
+        working-directory: lean
+        run: lake build
+
+      - name: Audit axioms and forbidden constructs
+        working-directory: lean
+        run: |
+          lake env lean AuditAxioms.lean > audit.out 2>&1
+          cat audit.out
+          python3 - <<'PY'
+          import pathlib, re
+
+          raw = pathlib.Path("WentzellIsoperimetric.lean").read_text(encoding="utf-8")
+          no_block = re.sub(r"/-.*?-/", "", raw, flags=re.DOTALL)
+          code = re.sub(r"--[^\n]*", "", no_block)
+          for forbidden in ["sorry", "admit", "native_decide", "axiom ", "Classical.choice", "import Mathlib"]:
+              assert forbidden not in code, f"Forbidden token in Lean code: {forbidden}"
+
+          out = pathlib.Path("audit.out").read_text(encoding="utf-8")
+          lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
+          assert len(lines) == 26, f"Expected 26 audited theorems, got {len(lines)}"
+          allowed = {"propext", "Quot.sound"}
+          for ln in lines:
+              if "does not depend on any axioms" in ln:
+                  continue
+              m = re.search(r"depends on axioms: \[(.*)\]", ln)
+              assert m, f"Unexpected audit line: {ln}"
+              axs = {a.strip() for a in m.group(1).split(",") if a.strip()}
+              assert axs.issubset(allowed), f"Disallowed axioms in line: {ln}"
+          print(f"LEAN_AXIOM_AUDIT_PASS: {len(lines)} theorems verified, axioms subset of {sorted(allowed)}")
+          PY

@@ -1,0 +1,11 @@
+name = "wentzell_isoperimetric"
+version = "0.1.0"
+defaultTargets = ["WentzellIsoperimetric", "AuditAxioms"]
+
+[[lean_lib]]
+name = "WentzellIsoperimetric"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "AuditAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]

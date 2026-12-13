@@ -1,0 +1,28 @@
+import WentzellIsoperimetric
+
+#print axioms WentzellIsoperimetric.ibp_flared_tunnel_square
+#print axioms WentzellIsoperimetric.ibp_flared_tunnel_lower
+#print axioms WentzellIsoperimetric.polarization_ball_reduction
+#print axioms WentzellIsoperimetric.spherical_harmonic_proj_sum
+#print axioms WentzellIsoperimetric.spherical_harmonic_proj_eigenvalue
+#print axioms WentzellIsoperimetric.spectral_gap_minus_pos
+#print axioms WentzellIsoperimetric.spectral_gap_plus_pos
+#print axioms WentzellIsoperimetric.diag_curvature_pos
+#print axioms WentzellIsoperimetric.trE_common_denom_pos
+#print axioms WentzellIsoperimetric.trE_neg_numerator_strict_pos
+#print axioms WentzellIsoperimetric.trE_d2_l3_exact
+#print axioms WentzellIsoperimetric.trE_d2_l4_exact
+#print axioms WentzellIsoperimetric.trE_d3_l3_b0_exact
+#print axioms WentzellIsoperimetric.trE_translation_invariance_l1
+#print axioms WentzellIsoperimetric.shell_threshold_subcritical
+#print axioms WentzellIsoperimetric.shell_threshold_critical_zero
+#print axioms WentzellIsoperimetric.shell_threshold_supercritical
+#print axioms WentzellIsoperimetric.shell_d2_complete_square
+#print axioms WentzellIsoperimetric.shell_d2_quadratic_strict_pos
+#print axioms WentzellIsoperimetric.shell_d3_cube_bound
+#print axioms WentzellIsoperimetric.shell_d3_amgm_bound
+#print axioms WentzellIsoperimetric.shell_inv_sqrt2_bound
+#print axioms WentzellIsoperimetric.shell_global_final_margin
+#print axioms WentzellIsoperimetric.shell_F_endpoint_bound
+#print axioms WentzellIsoperimetric.perim2d_exact_cancellation
+#print axioms WentzellIsoperimetric.perim2d_strict_pos_iff
